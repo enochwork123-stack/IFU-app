@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>得救的確據：互動圖解 | Assurance of Salvation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #121810; --panel: rgba(24, 33, 21, 0.92); --border: rgba(234, 179, 72, 0.28);
+      --gold: #eab348; --gold-soft: #f5d896; --parchment: #f6f2e9; --muted: #b8b8a8;
+      --sage: #52b788; --rose: #e05a6d; --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #121810; color: var(--parchment);
+      font-family: 'Outfit', 'Noto Sans TC', sans-serif;
+      user-select: none; -webkit-font-smoothing: antialiased;
+    }
+    .shell { display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; }
+    header {
+      flex-shrink: 0; padding: 8px 14px; z-index: 30;
+      background: rgba(15, 20, 12, 0.92); border-bottom: 1px solid rgba(234, 179, 72, 0.18);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .hdr-copy h1 { font-family: 'Noto Serif TC', serif; font-size: clamp(12.5px, 2.4vw, 15px); font-weight: 900; }
+    .hdr-copy p { font-size: 10px; color: var(--gold-soft); }
+    .hdr-actions { display: inline-flex; gap: 6px; align-items: center; }
+    .chip {
+      border: 1px solid var(--border); background: rgba(24, 33, 21, 0.9); color: var(--parchment);
+      border-radius: 9px; padding: 4px 9px; font-size: 10.5px; font-weight: 700; font-family: inherit; cursor: pointer;
+    }
+    .date-box {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(24, 33, 21, 0.92); border: 1px solid rgba(234, 179, 72, 0.45);
+      border-radius: 9px; padding: 3px 8px; font-size: 10px; font-weight: 800; color: var(--gold-soft);
+    }
+    .date-box input {
+      background: transparent; border: 0; color: var(--parchment); font-family: inherit;
+      font-size: 10px; font-weight: 700; outline: none; width: 102px; color-scheme: dark;
+    }
+
+    .stage-wrap {
+      position: relative; flex: 1; min-height: 0; width: 100%;
+      container-type: size; display: grid; place-items: center; overflow: hidden; background: #121810;
+    }
+    .art-stage {
+      position: relative; aspect-ratio: 4 / 3;
+      width: min(100cqw, calc(100cqh * 4 / 3)); height: min(100cqh, calc(100cqw * 3 / 4));
+      overflow: hidden;
+    }
+    .base-art {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: filter 0.55s var(--ease-out);
+    }
+    .art-stage:not(.is-saved) .base-art { filter: brightness(0.86) saturate(0.82); }
+    .art-stage.is-saved .base-art { filter: brightness(1.06) saturate(1.1); }
+    .vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 42px 12px rgba(18, 24, 16, 0.78); }
+
+    svg.overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+    @keyframes flowArc { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -48; } }
+    @media (prefers-reduced-motion: no-preference) {
+      .art-stage.motion-on.is-saved .arc-flow { animation: flowArc 1.9s linear infinite; }
+    }
+
+    .pin-layer { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+    .pin {
+      position: absolute; transform: translate(-50%, -50%);
+      padding: 3px 10px; border-radius: 999px; white-space: nowrap;
+      font-family: 'Noto Serif TC', serif; font-size: clamp(8.5px, 1.45cqw, 12.5px); font-weight: 900;
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.5); border: 1px solid;
+    }
+    .pin-rose { background: rgba(50, 19, 25, 0.92); border-color: rgba(224, 90, 109, 0.82); color: #ffd4da; }
+    .pin-gold { background: rgba(45, 33, 11, 0.94); border-color: rgba(234, 179, 72, 0.92); color: #fce8b2; }
+    .pin-sage { background: rgba(16, 40, 27, 0.94); border-color: rgba(82, 183, 136, 0.88); color: #ccf5df; }
+
+    .chasm-card {
+      position: absolute; transform: translate(-50%, -50%);
+      padding: 6px 10px; border-radius: 12px; text-align: center;
+      font-size: clamp(7.5px, 1.25cqw, 11px); font-weight: 800; line-height: 1.4;
+      background: rgba(26, 16, 18, 0.9); border: 1px solid rgba(224, 90, 109, 0.65); color: #ffdae0;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    }
+    .promises-box {
+      position: absolute; right: 4%; bottom: 6%; width: 38%;
+      display: flex; flex-direction: column; gap: 4px; pointer-events: auto;
+    }
+    .promise-chip {
+      text-align: left; cursor: pointer; border-radius: 9px; padding: 4px 8px;
+      border: 1px solid rgba(82, 183, 136, 0.65); background: rgba(16, 36, 25, 0.92);
+      color: #dcf7e8; font-family: inherit; font-size: clamp(7.5px, 1.2cqw, 10.5px); font-weight: 800;
+      transition: transform 0.2s ease, border-color 0.2s, opacity 0.35s ease;
+    }
+    .promise-chip.is-active { border-color: #f5d896; background: rgba(44, 34, 12, 0.95); color: #fff2cc; }
+    .art-stage:not(.is-saved) .promises-box { opacity: 0.38; }
+
+    footer {
+      flex-shrink: 0; z-index: 30; background: rgba(13, 18, 11, 0.96);
+      border-top: 1px solid rgba(234, 179, 72, 0.2); padding: 9px 12px;
+    }
+    .controls-inner { max-width: 740px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+    .mode-row { display: flex; gap: 6px; }
+    .mode-btn {
+      flex: 1; padding: 7px 10px; border-radius: 10px; cursor: pointer;
+      border: 1px solid rgba(246, 242, 233, 0.14); background: rgba(24, 33, 21, 0.88);
+      color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 800;
+    }
+    .mode-btn.is-sep { background: rgba(186, 65, 84, 0.88); color: #fff7f8; border-color: #eb8a98; }
+    .mode-btn.is-saved { background: linear-gradient(135deg, #3c9b6f, #6fd3a3); color: #0e1d15; border-color: #8ee2b9; }
+    .info-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 6px 11px;
+      font-size: 10.5px; line-height: 1.42; color: var(--parchment);
+    }
+    .info-card .ref { color: var(--gold-soft); font-weight: 800; margin-right: 6px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="hdr-copy">
+        <h1 id="hdr-title">得救的確據 · 出死入生的新生命</h1>
+        <p id="hdr-sub">接受耶穌為救主（認罪悔改 + 信心），從與神分離跨入永生</p>
+      </div>
+      <div class="hdr-actions">
+        <label class="date-box">
+          <span id="lbl-start">開始於：</span>
+          <input type="date" id="salvation-date" aria-label="決志或得救開始日期" />
+        </label>
+        <button id="btn-lang" class="chip" type="button">EN</button>
+        <button id="btn-motion" class="chip" type="button">暫停動態</button>
+      </div>
+    </header>
+
+    <div class="stage-wrap">
+      <div id="art-stage" class="art-stage is-saved motion-on">
+        <img
+          src="./assets/infographic-ch1-salvation.jpg"
+          alt="現代青年站在幽暗懸崖邊，望著橫跨深谷的金色木十字架，通往陽光燦爛的草地與天空。"
+          class="base-art"
+        />
+        <div class="vignette"></div>
+
+        <svg class="overlay" viewBox="0 0 1200 900" aria-hidden="true">
+          <defs>
+            <marker id="arrGold" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+              <polygon points="0 0, 8 3.5, 0 7" fill="#f5d896" />
+            </marker>
+          </defs>
+          <!-- Golden arc spanning the chasm across the Cross -->
+          <path id="bridge-arc" class="arc-flow" d="M 275 305 Q 585 88 900 282" fill="none" stroke="#f5d896" stroke-width="5.5" stroke-dasharray="14 10" stroke-linecap="round" marker-end="url(#arrGold)" />
+          <!-- Sin label cord over left cliff -->
+          <ellipse id="sin-cord" cx="255" cy="400" rx="48" ry="14" fill="none" stroke="#e05a6d" stroke-width="3" stroke-dasharray="8 6" opacity="0.25" />
+        </svg>
+
+        <div class="pin-layer">
+          <div id="pin-sep" class="pin pin-rose" style="left:21%;top:23%;">與神分離</div>
+          <div id="pin-accept" class="pin pin-gold" style="left:50%;top:13%;">接受耶穌為救主（認罪悔改 + 信心）</div>
+          <div id="pin-newlife" class="pin pin-sage" style="left:82%;top:24%;">得新生命與神一起 · 神</div>
+          <div id="pin-cross" class="pin pin-gold" style="left:59%;top:53%;">耶穌基督</div>
+          <div id="pin-sin" class="pin pin-rose" style="left:52%;top:89%;">罪</div>
+
+          <div class="chasm-card" id="chasm-box" style="left:20%;top:79%;">
+            被罪捆綁<br />↓ 死 + 審判<br />永遠沈淪
+          </div>
+
+          <div class="promises-box">
+            <button type="button" class="promise-chip is-active" data-pr="0" id="pr-0">• 罪得赦免（約 5:24）</button>
+            <button type="button" class="promise-chip" data-pr="1" id="pr-1">• 有永生 = 永遠與神一起（約壹 5:11-13）</button>
+            <button type="button" class="promise-chip" data-pr="2" id="pr-2">• 成為神的兒女（約 1:12）</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="controls-inner">
+        <div class="mode-row">
+          <button type="button" id="btn-sep" class="mode-btn">與神分離（未接受前）</button>
+          <button type="button" id="btn-saved" class="mode-btn is-saved">接受耶穌為救主（出死入生）</button>
+        </div>
+        <div class="info-card" id="verse-card">
+          <span class="ref" id="verse-ref">約翰福音 5:24</span>
+          <span id="verse-text">我實實在在的告訴你們，那聽我話、又信差我來者的，就有永生，不至於定罪，是已經出死入生了。</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const DATE_KEY = 'ifu-pref:salvation-date';
+    const TEXT = {
+      zh: {
+        lang: 'EN', pause: '暫停動態', play: '播放動態',
+        hdrTitle: '得救的確據 · 出死入生的新生命',
+        hdrSub: '接受耶穌為救主（認罪悔改 + 信心），從與神分離跨入永生',
+        start: '開始於：',
+        sep: '與神分離', accept: '接受耶穌為救主（認罪悔改 + 信心）', newlife: '得新生命與神一起 · 神',
+        cross: '耶穌基督', sin: '罪',
+        chasm: '被罪捆綁<br />↓ 死 + 審判<br />永遠沈淪',
+        btnSep: '與神分離（未接受前）', btnSaved: '接受耶穌為救主（出死入生）',
+        promises: [
+          { chip: '• 罪得赦免（約 5:24）', ref: '約翰福音 5:24', text: '我實實在在的告訴你們，那聽我話、又信差我來者的，就有永生，不至於定罪，是已經出死入生了。' },
+          { chip: '• 有永生 = 永遠與神一起（約壹 5:11-13）', ref: '約翰一書 5:11-13', text: '這見證，就是神賜給我們永生，這永生也是在他兒子裡面。人有了神的兒子就有生命，叫你們知道自己有永生。' },
+          { chip: '• 成為神的兒女（約 1:12）', ref: '約翰福音 1:12', text: '凡接待他的，就是信他名的人，他就賜他們權柄，作神的兒女。' },
+        ],
+      },
+      en: {
+        lang: '中文', pause: 'Pause', play: 'Play',
+        hdrTitle: 'Assurance of Salvation · Death to Life',
+        hdrSub: 'Receive Christ by repentance & faith to pass from separation into eternal life',
+        start: 'Began on:',
+        sep: 'Separated', accept: 'Receive Jesus (Repent + Faith)', newlife: 'New Life with God',
+        cross: 'Jesus Christ', sin: 'Sin',
+        chasm: 'Bound by Sin<br />↓ Death + Judgment<br />Eternal Separation',
+        btnSep: 'Separated (Before Christ)', btnSaved: 'Receive Jesus (New Life)',
+        promises: [
+          { chip: '• Sins forgiven (Jn 5:24)', ref: 'John 5:24', text: 'Whoever hears my word and believes him who sent me has eternal life and has passed from death to life.' },
+          { chip: '• Eternal life with God (1 Jn 5:11-13)', ref: '1 John 5:11-13', text: 'God has given us eternal life, and this life is in his Son… so that you may know you have eternal life.' },
+          { chip: '• Child of God (Jn 1:12)', ref: 'John 1:12', text: 'To all who received him, who believed in his name, he gave the right to become children of God.' },
+        ],
+      },
+    };
+
+    let lang = 'zh';
+    let saved = true;
+    let prIdx = 0;
+    let motionOn = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    const dateInput = document.getElementById('salvation-date');
+    try { dateInput.value = localStorage.getItem(DATE_KEY) || ''; } catch {}
+    dateInput.addEventListener('change', () => {
+      try { localStorage.setItem(DATE_KEY, dateInput.value); } catch {}
+    });
+
+    function render() {
+      const d = TEXT[lang];
+      const stage = document.getElementById('art-stage');
+      stage.classList.toggle('is-saved', saved);
+      stage.classList.toggle('motion-on', motionOn);
+
+      document.getElementById('btn-lang').textContent = d.lang;
+      document.getElementById('btn-motion').textContent = motionOn ? d.pause : d.play;
+      document.getElementById('hdr-title').textContent = d.hdrTitle;
+      document.getElementById('hdr-sub').textContent = d.hdrSub;
+      document.getElementById('lbl-start').textContent = d.start;
+      document.getElementById('pin-sep').textContent = d.sep;
+      document.getElementById('pin-accept').textContent = d.accept;
+      document.getElementById('pin-newlife').textContent = d.newlife;
+      document.getElementById('pin-cross').textContent = d.cross;
+      document.getElementById('pin-sin').textContent = d.sin;
+      document.getElementById('chasm-box').innerHTML = d.chasm;
+
+      document.getElementById('bridge-arc').setAttribute('opacity', saved ? '0.96' : '0.22');
+      document.getElementById('sin-cord').setAttribute('opacity', saved ? '0.18' : '0.9');
+
+      document.getElementById('btn-sep').textContent = d.btnSep;
+      document.getElementById('btn-saved').textContent = d.btnSaved;
+      document.getElementById('btn-sep').className = 'mode-btn' + (!saved ? ' is-sep' : '');
+      document.getElementById('btn-saved').className = 'mode-btn' + (saved ? ' is-saved' : '');
+
+      d.promises.forEach((p, i) => {
+        const el = document.getElementById('pr-' + i);
+        el.textContent = p.chip;
+        el.classList.toggle('is-active', i === prIdx);
+      });
+      document.getElementById('verse-ref').textContent = d.promises[prIdx].ref;
+      document.getElementById('verse-text').textContent = d.promises[prIdx].text;
+    }
+
+    document.getElementById('btn-sep').addEventListener('click', () => { saved = false; render(); });
+    document.getElementById('btn-saved').addEventListener('click', () => { saved = true; render(); });
+    document.querySelectorAll('[data-pr]').forEach((el) => {
+      el.addEventListener('click', () => { prIdx = Number(el.dataset.pr); saved = true; render(); });
+    });
+    document.getElementById('btn-lang').addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; render(); });
+    document.getElementById('btn-motion').addEventListener('click', () => { motionOn = !motionOn; render(); });
+
+    render();
+  </script>
+</body>
+</html>

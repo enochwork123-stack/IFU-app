@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { JourneyPager } from '../components/JourneyPager';
@@ -9,6 +9,15 @@ import { useAppContent } from '../context/ContentContext';
 export function CreationScreen() {
   const [showQuote, setShowQuote] = useState(false);
   const { creationCards, customScreenTexts } = useAppContent();
+
+  useEffect(() => {
+    if (!showQuote) return;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setShowQuote(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showQuote]);
 
   return (
     <>
@@ -165,7 +174,7 @@ export function CreationScreen() {
       </main>
 
       {showQuote ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-6 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 px-6 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-[1.8rem] bg-surface-container-lowest p-8 shadow-[0_28px_70px_rgba(20,25,18,0.28)]">
             <div className="mb-6 h-1 w-12 rounded-full bg-secondary" />
             <p className="font-body text-[11px] font-extrabold tracking-[0.22em] text-secondary">

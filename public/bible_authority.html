@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>聖經的權威：互動圖解 | Authority of the Bible</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #121810; --panel: rgba(24, 33, 21, 0.9); --border: rgba(234, 179, 72, 0.25);
+      --gold: #f5cf6b; --gold-soft: #fae4a6; --parchment: #f6f2e9; --muted: #b8b8a8;
+      --sage: #6ee7b7; --sky: #7dd3fc; --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #121810; color: var(--parchment);
+      font-family: 'Outfit', 'Noto Sans TC', sans-serif;
+      user-select: none; -webkit-font-smoothing: antialiased;
+    }
+    .shell { display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; }
+    header {
+      flex-shrink: 0; padding: 8px 14px; z-index: 30;
+      background: rgba(15, 20, 12, 0.92); border-bottom: 1px solid rgba(234, 179, 72, 0.18);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .hdr-copy h1 { font-family: 'Noto Serif TC', serif; font-size: clamp(12px, 2.4vw, 15px); font-weight: 900; }
+    .hdr-copy p { font-size: 10px; color: var(--gold-soft); }
+    .hdr-actions { display: inline-flex; gap: 6px; flex-shrink: 0; }
+    .chip {
+      border: 1px solid var(--border); background: rgba(24, 33, 21, 0.9); color: var(--parchment);
+      border-radius: 9px; padding: 4px 9px; font-size: 10.5px; font-weight: 700; font-family: inherit; cursor: pointer;
+    }
+    .chip-gold { background: linear-gradient(135deg, #d89b2c, #f3cf78); color: #161c11; border-color: transparent; font-weight: 900; }
+
+    .stage-wrap {
+      position: relative; flex: 1; min-height: 0; width: 100%;
+      container-type: size; display: grid; place-items: center; overflow: hidden; background: #121810;
+    }
+    .art-stage {
+      position: relative; aspect-ratio: 4 / 3;
+      width: min(100cqw, calc(100cqh * 4 / 3)); height: min(100cqh, calc(100cqw * 3 / 4));
+      overflow: hidden;
+    }
+    .base-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .spotlight { position: absolute; inset: 0; pointer-events: none; transition: background 0.5s var(--ease-out); box-shadow: inset 0 0 42px 12px rgba(18, 24, 16, 0.72); }
+
+    svg.overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+    .arrow-grp { transition: opacity 0.4s var(--ease-out); }
+    .arrow-pulse { stroke-dasharray: 12 22; stroke-linecap: round; }
+    @keyframes pulseStream { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -68; } }
+    @media (prefers-reduced-motion: no-preference) {
+      .arrow-grp.is-active .arrow-pulse { animation: pulseStream 1.7s linear infinite; }
+    }
+
+    .pin-layer { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+    .pin-tag, .pin-btn {
+      position: absolute; transform: translate(-50%, -50%);
+      padding: 3px 10px; border-radius: 999px; white-space: nowrap;
+      font-size: clamp(8.5px, 1.35cqw, 11.5px); font-weight: 800;
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.52); border: 1.5px solid;
+      transition: opacity 0.35s ease, transform 0.2s ease, box-shadow 0.3s ease;
+    }
+    .pin-btn { pointer-events: auto; cursor: pointer; font-family: inherit; }
+    .pin-btn:hover { transform: translate(-50%, -50%) scale(1.05); }
+    .t-gold { background: rgba(34, 25, 9, 0.93); border-color: rgba(245, 207, 107, 0.92); color: #fff2c6; }
+    .t-sky  { background: rgba(12, 32, 46, 0.93); border-color: rgba(125, 211, 252, 0.9); color: #e0f2fe; }
+    .t-sage { background: rgba(12, 36, 26, 0.93); border-color: rgba(110, 231, 183, 0.9); color: #d1fae5; }
+    .t-sub  { background: rgba(16, 22, 14, 0.88); border-color: rgba(245, 207, 107, 0.45); color: #f6eed9; }
+    .is-dim { opacity: 0.42; }
+
+    footer {
+      flex-shrink: 0; z-index: 30; background: rgba(13, 18, 11, 0.96);
+      border-top: 1px solid rgba(234, 179, 72, 0.2); padding: 9px 12px;
+    }
+    .controls-inner { max-width: 740px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+    .stages-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .stage-btn {
+      padding: 6px 4px; border-radius: 10px; cursor: pointer; border: 1px solid rgba(246, 242, 233, 0.14);
+      background: rgba(24, 33, 21, 0.85); color: var(--muted); font-family: inherit;
+      font-size: clamp(9.5px, 1.8vw, 11px); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .stage-btn.is-active { background: rgba(234, 179, 72, 0.24); border-color: rgba(234, 179, 72, 0.9); color: var(--gold-soft); }
+    .info-card { background: var(--panel); border: 1px solid var(--border); border-radius: 11px; padding: 7px 11px; }
+    .info-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .info-head h3 { font-family: 'Noto Serif TC', serif; font-size: 11.5px; font-weight: 900; color: var(--gold-soft); }
+    .info-head span { font-size: 10px; font-weight: 800; color: var(--sky); }
+    .info-card p { margin-top: 2px; font-size: 10.5px; line-height: 1.45; color: var(--parchment); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="hdr-copy">
+        <h1 id="hdr-title">聖經的權威 · 啟示、責任與祝福</h1>
+        <p id="hdr-sub">經 1,600 多年、超過 40 作者（提後 3:16-17；雅 1:25）</p>
+      </div>
+      <div class="hdr-actions">
+        <button id="btn-play" class="chip chip-gold" type="button">播放循環</button>
+        <button id="btn-lang" class="chip" type="button">EN</button>
+      </div>
+    </header>
+
+    <div class="stage-wrap">
+      <div class="art-stage">
+        <img
+          src="./assets/infographic-ch6-bible-authority.jpg"
+          alt="左側陽光啟示古卷與敞開的聖經，右側現代街頭帶著聖經的青年蹲下來細心扶助騎單車跌倒受傷的小孩。"
+          class="base-art"
+        />
+        <div id="spotlight" class="spotlight"></div>
+
+        <!-- Sculpted Ribbon Flow Arrows with Dark Contrast Halos & Non-Overlapping Curves -->
+        <svg class="overlay" viewBox="0 0 1200 900" aria-hidden="true">
+          <defs>
+            <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3.5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+            <marker id="headGold" markerWidth="11" markerHeight="11" refX="7.5" refY="4.5" orient="auto">
+              <path d="M 1 1 L 9 4.5 L 1 8 L 3 4.5 Z" fill="#fae4a6" stroke="#181d11" stroke-width="0.8" />
+            </marker>
+            <marker id="headSky" markerWidth="11" markerHeight="11" refX="7.5" refY="4.5" orient="auto">
+              <path d="M 1 1 L 9 4.5 L 1 8 L 3 4.5 Z" fill="#7dd3fc" stroke="#0c202e" stroke-width="0.8" />
+            </marker>
+            <marker id="headSage" markerWidth="11" markerHeight="11" refX="7.5" refY="4.5" orient="auto">
+              <path d="M 1 1 L 9 4.5 L 1 8 L 3 4.5 Z" fill="#6ee7b7" stroke="#0c241a" stroke-width="0.8" />
+            </marker>
+          </defs>
+
+          <!-- Stage 0: God -> Authors -> Bible (Graceful left column golden flow) -->
+          <g id="g-s0a" class="arrow-grp is-active" filter="url(#softGlow)">
+            <path d="M 218 156 C 188 232, 192 296, 218 358" fill="none" stroke="#121810" stroke-width="11" stroke-linecap="round" opacity="0.58" />
+            <path d="M 218 156 C 188 232, 192 296, 218 358" fill="none" stroke="#eab348" stroke-width="5" stroke-linecap="round" opacity="0.82" marker-end="url(#headGold)" />
+            <path class="arrow-pulse" d="M 218 156 C 188 232, 192 296, 218 358" fill="none" stroke="#fff7d6" stroke-width="3" />
+          </g>
+          <g id="g-s0b" class="arrow-grp is-active" filter="url(#softGlow)">
+            <path d="M 248 532 C 254 585, 268 622, 290 666" fill="none" stroke="#121810" stroke-width="11" stroke-linecap="round" opacity="0.58" />
+            <path d="M 248 532 C 254 585, 268 622, 290 666" fill="none" stroke="#eab348" stroke-width="5" stroke-linecap="round" opacity="0.82" marker-end="url(#headGold)" />
+            <path class="arrow-pulse" d="M 248 532 C 254 585, 268 622, 290 666" fill="none" stroke="#fff7d6" stroke-width="3" />
+          </g>
+
+          <!-- Stage 1: Modern You -> Study the Bible (Smooth low foreground arc from Bible tote to open Bible) -->
+          <g id="g-s1" class="arrow-grp" filter="url(#softGlow)">
+            <path d="M 712 802 C 620 848, 520 846, 444 794" fill="none" stroke="#121810" stroke-width="11" stroke-linecap="round" opacity="0.58" />
+            <path d="M 712 802 C 620 848, 520 846, 444 794" fill="none" stroke="#38bdf8" stroke-width="4.8" stroke-linecap="round" opacity="0.88" marker-end="url(#headSky)" />
+            <path class="arrow-pulse" d="M 712 802 C 620 848, 520 846, 444 794" fill="none" stroke="#e0f2fe" stroke-width="2.8" />
+          </g>
+
+          <!-- Stage 2: Practice Truth in Daily Action (Clean emerald arch floating gracefully above helper & injured kid) -->
+          <g id="g-s2" class="arrow-grp" filter="url(#softGlow)">
+            <path d="M 796 420 C 862 356, 944 364, 998 446" fill="none" stroke="#121810" stroke-width="11" stroke-linecap="round" opacity="0.58" />
+            <path d="M 796 420 C 862 356, 944 364, 998 446" fill="none" stroke="#34d399" stroke-width="4.8" stroke-linecap="round" opacity="0.9" marker-end="url(#headSage)" />
+            <path class="arrow-pulse" d="M 796 420 C 862 356, 944 364, 998 446" fill="none" stroke="#ecfdf5" stroke-width="2.8" />
+          </g>
+
+          <!-- Stage 3: God's Blessing soaring through upper open sunlit sky (God -> You) -->
+          <g id="g-s3" class="arrow-grp" filter="url(#softGlow)">
+            <path d="M 284 134 C 505 110, 710 198, 828 380" fill="none" stroke="#121810" stroke-width="12" stroke-linecap="round" opacity="0.54" />
+            <path d="M 284 134 C 505 110, 710 198, 828 380" fill="none" stroke="#f5cf6b" stroke-width="5.5" stroke-linecap="round" opacity="0.9" marker-end="url(#headGold)" />
+            <path class="arrow-pulse" d="M 284 134 C 505 110, 710 198, 828 380" fill="none" stroke="#fffbeb" stroke-width="3.2" />
+          </g>
+        </svg>
+
+        <div class="pin-layer">
+          <button type="button" id="pin-god" data-stage="0" class="pin-btn t-gold" style="left:19%;top:11%;">神</button>
+          <span id="pin-inspire" class="pin-tag t-sub" style="left:16%;top:29%;">啟示</span>
+          <button type="button" id="pin-author" data-stage="0" class="pin-btn t-sky" style="left:21%;top:45%;">作者 (先知、使徒)</button>
+          <span id="pin-record" class="pin-tag t-sub" style="left:21%;top:64%;">記載</span>
+          <button type="button" id="pin-bible" data-stage="0" class="pin-btn t-gold" style="left:26%;top:91%;">聖經 (提後 3:16)</button>
+
+          <span id="pin-study" class="pin-tag t-sky is-dim" style="left:49%;top:91%;">學習聖經</span>
+          <button type="button" id="pin-you" data-stage="1" class="pin-btn t-sage" style="left:74%;top:93%;">現代的你 · 關愛鄰舍</button>
+          <button type="button" id="pin-practice" data-stage="2" class="pin-btn t-sage is-dim" style="left:77%;top:36%;">實踐真理 · 幫助受傷孩子</button>
+          <button type="button" id="pin-blessing" data-stage="3" class="pin-btn t-gold is-dim" style="left:55%;top:17%;">神給你的祝福</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="controls-inner">
+        <div class="stages-grid">
+          <button type="button" class="stage-btn is-active" data-stage="0" id="st-0">1. 神的啟示</button>
+          <button type="button" class="stage-btn" data-stage="1" id="st-1">2. 學習聖經</button>
+          <button type="button" class="stage-btn" data-stage="2" id="st-2">3. 實踐真理</button>
+          <button type="button" class="stage-btn" data-stage="3" id="st-3">4. 神的祝福</button>
+        </div>
+        <div class="info-card">
+          <div class="info-head">
+            <h3 id="stage-title"></h3>
+            <span id="stage-ref"></span>
+          </div>
+          <p id="stage-desc"></p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const TEXT = {
+      zh: {
+        lang: 'EN', play: '播放循環', pause: '暫停',
+        hdrTitle: '聖經的權威 · 啟示、責任與祝福',
+        hdrSub: '經 1,600 多年、超過 40 作者（提後 3:16-17；雅 1:25）',
+        god: '神', inspire: '啟示', author: '作者 (先知、使徒)', record: '記載',
+        bible: '聖經 (提後 3:16)', study: '學習聖經', you: '現代的你 · 關愛鄰舍',
+        practice: '實踐真理 · 幫助受傷孩子', blessing: '神給你的祝福',
+        tabs: ['1. 神的啟示', '2. 學習聖經', '3. 實踐真理', '4. 神的祝福'],
+        stages: [
+          { title: '1. 聖經的啟示（神 → 作者 → 聖經）', ref: '提後 3:16', desc: '神歷經 1,600 多年、藉著超過 40 位作者（先知與使徒）默示並忠實記載祂的話語——所以聖經都是神所默示的。' },
+          { title: '2. 你的責任：學習聖經', ref: '提後 3:17', desc: '認識聖經是神的話後，我們要恆常讀經、詳細察看並深入學習祂的教導。' },
+          { title: '3. 你的責任：在日常實踐真理', ref: '雅 1:25', desc: '不是聽了就忘，乃是實在行出來——走進街頭與社區，用愛心扶助身邊受傷或有需要的人。' },
+          { title: '4. 神給你的祝福（神 ↘ 你）', ref: '提後 3:17 · 雅 1:25', desc: '裝備你去作各樣的善工，叫屬神的人得以完全，並在你所行的事上必然經歷神的應許！' },
+        ],
+      },
+      en: {
+        lang: '中文', play: 'Auto Play', pause: 'Pause',
+        hdrTitle: 'Authority of the Bible · Inspiration & Blessing',
+        hdrSub: '1,600+ years, 40+ authors (2 Tim 3:16-17; Jas 1:25)',
+        god: 'God', inspire: 'Inspires', author: 'Authors (Prophets, Apostles)', record: 'Recorded',
+        bible: 'The Bible (2 Tim 3:16)', study: 'Study Scripture', you: 'You Today · Love Neighbors',
+        practice: 'Live Out Truth · Help Others', blessing: 'God’s Blessing',
+        tabs: ['1. Inspiration', '2. Study', '3. Practice', '4. Blessing'],
+        stages: [
+          { title: '1. Inspiration (God → Authors → Bible)', ref: '2 Tim 3:16', desc: 'Over 1,600 years and 40+ authors, God breathed out His Word and had it faithfully recorded in Scripture.' },
+          { title: '2. Your Responsibility: Study', ref: '2 Tim 3:17', desc: 'Diligently read, examine, and learn God’s teachings in your everyday life.' },
+          { title: '3. Your Responsibility: Practice Today', ref: 'Jas 1:25', desc: 'Don’t just listen—step into everyday life to care for and help those in need.' },
+          { title: '4. God’s Blessing (God ↘ You)', ref: '2 Tim 3:17 · Jas 1:25', desc: 'God equips you for every good work and faithfully fulfills His promises as you obey!' },
+        ],
+      },
+    };
+    const SPOTLIGHTS = [
+      'radial-gradient(ellipse 46% 84% at 24% 48%, rgba(255,244,208,0) 0%, rgba(12,16,10,0.44) 72%)',
+      'radial-gradient(ellipse 72% 44% at 54% 78%, rgba(255,244,208,0) 0%, rgba(12,16,10,0.44) 72%)',
+      'radial-gradient(ellipse 48% 68% at 79% 58%, rgba(255,244,208,0) 0%, rgba(12,16,10,0.44) 72%)',
+      'radial-gradient(ellipse 68% 70% at 54% 38%, rgba(255,244,208,0) 0%, rgba(12,16,10,0.28) 76%)',
+    ];
+    let lang = 'zh', stage = 0, playTimer = null;
+    function render() {
+      const d = TEXT[lang];
+      document.getElementById('btn-lang').textContent = d.lang;
+      document.getElementById('btn-play').textContent = playTimer ? d.pause : d.play;
+      document.getElementById('hdr-title').textContent = d.hdrTitle;
+      document.getElementById('hdr-sub').textContent = d.hdrSub;
+      document.getElementById('pin-god').textContent = d.god;
+      document.getElementById('pin-inspire').textContent = d.inspire;
+      document.getElementById('pin-author').textContent = d.author;
+      document.getElementById('pin-record').textContent = d.record;
+      document.getElementById('pin-bible').textContent = d.bible;
+      document.getElementById('pin-study').textContent = d.study;
+      document.getElementById('pin-you').textContent = d.you;
+      document.getElementById('pin-practice').textContent = d.practice;
+      document.getElementById('pin-blessing').textContent = d.blessing;
+      document.getElementById('spotlight').style.background = SPOTLIGHTS[stage];
+
+      const map = { 0: ['g-s0a', 'g-s0b'], 1: ['g-s1'], 2: ['g-s2'], 3: ['g-s3'] };
+      ['g-s0a', 'g-s0b', 'g-s1', 'g-s2', 'g-s3'].forEach((id) => {
+        const el = document.getElementById(id), on = map[stage].includes(id);
+        el.classList.toggle('is-active', on);
+        el.setAttribute('opacity', on ? '1' : '0.26');
+      });
+      document.getElementById('pin-inspire').classList.toggle('is-dim', stage !== 0);
+      document.getElementById('pin-record').classList.toggle('is-dim', stage !== 0);
+      document.getElementById('pin-study').classList.toggle('is-dim', stage !== 1);
+      document.getElementById('pin-practice').classList.toggle('is-dim', stage !== 2);
+      document.getElementById('pin-blessing').classList.toggle('is-dim', stage !== 3);
+      d.tabs.forEach((lbl, i) => {
+        const b = document.getElementById('st-' + i);
+        b.textContent = lbl; b.classList.toggle('is-active', i === stage);
+      });
+      const s = d.stages[stage];
+      document.getElementById('stage-title').textContent = s.title;
+      document.getElementById('stage-ref').textContent = s.ref;
+      document.getElementById('stage-desc').textContent = s.desc;
+    }
+    document.querySelectorAll('[data-stage]').forEach((el) => el.addEventListener('click', () => { stage = Number(el.dataset.stage); render(); }));
+    document.getElementById('btn-play').addEventListener('click', () => {
+      if (playTimer) { clearInterval(playTimer); playTimer = null; }
+      else { stage = (stage + 1) % 4; playTimer = setInterval(() => { stage = (stage + 1) % 4; render(); }, 2800); }
+      render();
+    });
+    document.getElementById('btn-lang').addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; render(); });
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>見證主：現代互動圖解 | Witnessing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg: #121810; --panel: rgba(24, 33, 21, 0.9); --border: rgba(234, 179, 72, 0.25); --gold: #eab348; --gold-soft: #f5d896; --parchment: #f6f2e9; --muted: #b8b8a8; --sage: #52b788; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #121810; color: var(--parchment); font-family: 'Outfit', 'Noto Sans TC', sans-serif; user-select: none; }
+    .shell { display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; }
+    header { flex-shrink: 0; padding: 8px 14px; z-index: 30; background: rgba(15, 20, 12, 0.92); border-bottom: 1px solid rgba(234, 179, 72, 0.18); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .hdr-copy h1 { font-family: 'Noto Serif TC', serif; font-size: clamp(12px, 2.4vw, 15px); font-weight: 900; }
+    .hdr-copy p { font-size: 10px; color: var(--gold-soft); }
+    .hdr-actions { display: inline-flex; gap: 6px; }
+    .chip { border: 1px solid var(--border); background: rgba(24, 33, 21, 0.9); color: var(--parchment); border-radius: 9px; padding: 4px 9px; font-size: 10.5px; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .stage-wrap { position: relative; flex: 1; min-height: 0; width: 100%; container-type: size; display: grid; place-items: center; overflow: hidden; background: #121810; }
+    .art-stage { position: relative; aspect-ratio: 4 / 3; width: min(100cqw, calc(100cqh * 4 / 3)); height: min(100cqh, calc(100cqw * 3 / 4)); overflow: hidden; }
+    .base-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .arch-dim { position: absolute; inset: 0; pointer-events: none; z-index: 6; transition: background 0.4s ease; }
+    .arch-hit { position: absolute; top: 18%; bottom: 22%; border: 0; background: transparent; cursor: pointer; z-index: 15; border-radius: 48% 48% 4px 4px / 22% 22% 4px 4px; }
+    .arch-hit.is-sel { box-shadow: inset 0 0 0 2.5px rgba(234, 179, 72, 0.85), 0 0 24px rgba(234, 179, 72, 0.25); }
+    .arch-hit:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    svg.overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 12; }
+    @keyframes arrowBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+    .arr-group { transform-box: fill-box; transform-origin: center; }
+    @media (prefers-reduced-motion: no-preference) { .art-stage.motion-on .arr-group.is-on { animation: arrowBounce 1.8s ease-in-out infinite; } }
+    .frieze-top, .frieze-bot { position: absolute; left: 0; right: 0; z-index: 20; pointer-events: none; display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; padding: 0 3.5%; }
+    .frieze-top { top: 3%; height: 14%; }
+    .frieze-bot { bottom: 2.5%; height: 15%; }
+    .col-head { text-align: center; transition: opacity 0.3s ease; }
+    .col-head .ttl { display: block; font-family: 'Noto Serif TC', serif; font-size: clamp(9px, 1.5cqw, 13px); font-weight: 900; color: #fce8b2; }
+    .col-head .sub { display: block; font-size: clamp(7.5px, 1.15cqw, 10px); font-weight: 700; color: #e2dfcf; }
+    .col-bul { text-align: center; font-size: clamp(7.5px, 1.2cqw, 10.5px); font-weight: 800; color: #f6f2e9; line-height: 1.35; background: rgba(16, 22, 14, 0.78); border: 1px solid rgba(234, 179, 72, 0.32); border-radius: 10px; padding: 4px 6px; margin: 0 5px; }
+    .is-dim { opacity: 0.34; }
+    footer { flex-shrink: 0; z-index: 30; background: rgba(13, 18, 11, 0.96); border-top: 1px solid rgba(234, 179, 72, 0.2); padding: 9px 12px; }
+    .controls-inner { max-width: 740px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+    .tabs-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .tab-btn { padding: 6px 4px; border-radius: 9px; cursor: pointer; border: 1px solid rgba(246, 242, 233, 0.14); background: rgba(24, 33, 21, 0.85); color: var(--muted); font-family: inherit; font-size: clamp(9px, 1.8vw, 10.5px); font-weight: 800; }
+    .tab-btn.is-active { background: rgba(234, 179, 72, 0.24); border-color: rgba(234, 179, 72, 0.9); color: var(--gold-soft); }
+    .info-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 7px 11px; }
+    .info-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .info-head h3 { font-family: 'Noto Serif TC', serif; font-size: 11.5px; font-weight: 900; color: var(--gold-soft); }
+    .info-head span { font-size: 10px; font-weight: 800; color: var(--sage); white-space: nowrap; }
+    .info-card p { margin-top: 2px; font-size: 10.5px; line-height: 1.42; color: var(--parchment); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="hdr-copy">
+        <h1 id="hdr-title">見證主 · 現代生活的三重見證</h1>
+        <p id="hdr-sub">點選三扇現代拱門，認識如何在日常街頭、職場與咖啡座見證主</p>
+      </div>
+      <div class="hdr-actions">
+        <button id="btn-lang" class="chip" type="button">EN</button>
+        <button id="btn-motion" class="chip" type="button">暫停動態</button>
+      </div>
+    </header>
+    <div class="stage-wrap">
+      <div id="art-stage" class="art-stage motion-on">
+        <img src="./assets/infographic-ch10-witnessing.jpg" alt="三扇現代拱門畫作：街頭扶助騎單車跌倒受傷的小孩、咖啡廳向朋友公開分享、戶外咖啡桌伴隨聖經鼓勵友人。" class="base-art" />
+        <div id="arch-dim" class="arch-dim"></div>
+        <button type="button" class="arch-hit" data-sel="1" style="left:3.5%;width:28.5%;" aria-label="以行為見證神"></button>
+        <button type="button" class="arch-hit" data-sel="2" style="left:35.8%;width:28.5%;" aria-label="向人承認自己是基督徒"></button>
+        <button type="button" class="arch-hit" data-sel="3" style="left:68%;width:28.5%;" aria-label="以言語傳揚神"></button>
+        <svg class="overlay" viewBox="0 0 1200 900" aria-hidden="true">
+          <g id="arr-1" class="arr-group is-on"><path d="M 213 696 L 213 732 M 201 720 L 213 733 L 225 720" fill="none" stroke="#eab348" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="arr-2" class="arr-group is-on"><path d="M 600 696 L 600 732 M 588 720 L 600 733 L 612 720" fill="none" stroke="#eab348" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+          <g id="arr-3" class="arr-group is-on"><path d="M 987 696 L 987 732 M 975 720 L 987 733 L 999 720" fill="none" stroke="#eab348" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g>
+        </svg>
+        <div class="frieze-top">
+          <div id="hd-1" class="col-head"><span class="ttl"></span><span class="sub"></span></div>
+          <div id="hd-2" class="col-head"><span class="ttl"></span><span class="sub"></span></div>
+          <div id="hd-3" class="col-head"><span class="ttl"></span><span class="sub"></span></div>
+        </div>
+        <div class="frieze-bot">
+          <div id="bl-1" class="col-bul"></div>
+          <div id="bl-2" class="col-bul"></div>
+          <div id="bl-3" class="col-bul"></div>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <div class="controls-inner">
+        <div class="tabs-grid">
+          <button type="button" class="tab-btn is-active" data-sel="0" id="tab-0"></button>
+          <button type="button" class="tab-btn" data-sel="1" id="tab-1"></button>
+          <button type="button" class="tab-btn" data-sel="2" id="tab-2"></button>
+          <button type="button" class="tab-btn" data-sel="3" id="tab-3"></button>
+        </div>
+        <div class="info-card">
+          <div class="info-head"><h3 id="detail-title"></h3><span id="detail-ref"></span></div>
+          <p id="detail-desc"></p>
+        </div>
+      </div>
+    </footer>
+  </div>
+  <script>
+    const TEXT = {
+      zh: {
+        lang: 'EN', pause: '暫停動態', play: '播放動態',
+        hdrTitle: '見證主 · 現代生活的三重見證', hdrSub: '點選三扇現代拱門，認識如何在日常街頭、職場與咖啡座見證主',
+        heads: [['以行為見證神', '讓人看到神（太 5:16）'], ['向人承認自己是基督徒', '（太 10:32）'], ['以言語傳揚神', '幫助人認識神（可 5:19-20）']],
+        bullets: ['• 持守神的話', '• 公開你的基督徒身份<br />• 作得救見證', '• 作得救見證<br />• 傳福音'],
+        tabs: ['全部點亮', '1. 行為見證', '2. 承認身分', '3. 言語傳揚'],
+        details: [
+          { title: '見證主的三重層面', ref: '太 5:16 · 太 10:32 · 可 5:19-20', desc: '好行為讓人看見光、公開承認讓身分清晰、真誠言語把主耶穌在我們身上的作為告訴身邊的人。' },
+          { title: '1. 以行為見證神 — 讓人看到神', ref: '馬太福音 5:16', desc: '持守神的話、活出愛心與誠實；叫人看見你的好行為，便將榮耀歸給在天上的父。' },
+          { title: '2. 向人承認自己是基督徒', ref: '馬太福音 10:32', desc: '在同學、同事與朋友面前勇敢承認信仰身分並謙卑分享得救見證。' },
+          { title: '3. 以言語傳揚神 — 幫助人認識神', ref: '馬可福音 5:19-20', desc: '在咖啡桌旁真誠分享「從前與如今」的改變（約 9:25），把主的憐憫傳給親友。' },
+        ],
+      },
+      en: {
+        lang: '中文', pause: 'Pause', play: 'Play',
+        hdrTitle: 'Witnessing · Modern Deeds, Identity & Words', hdrSub: 'Tap any arch to explore witnessing in everyday life',
+        heads: [['Witness by Deeds', 'Shine His light (Matt 5:16)'], ['Confess Christ Openly', '(Matt 10:32)'], ['Share by Words', 'Point friends to Him (Mk 5:19-20)']],
+        bullets: ['• Live out God’s Word', '• Own your identity<br />• Share your testimony', '• Share your testimony<br />• Proclaim the Gospel'],
+        tabs: ['All Three', '1. Deeds', '2. Identity', '3. Words'],
+        details: [
+          { title: 'Three Dimensions of Witnessing', ref: 'Matt 5:16 · 10:32 · Mk 5:19-20', desc: 'Good deeds shine His light, open confession honors His name, and sincere words point friends to Jesus.' },
+          { title: '1. Witness by Good Deeds', ref: 'Matt 5:16', desc: 'Serve neighbors kindly so others see your good works and glorify the Father.' },
+          { title: '2. Acknowledge Christ Openly', ref: 'Matt 10:32', desc: 'Openly identify as a believer in your daily lounge, campus, or workplace.' },
+          { title: '3. Share the Gospel with Words', ref: 'Mark 5:19-20', desc: 'Over coffee, humbly share how Christ changed your life.' },
+        ],
+      },
+    };
+    let lang = 'zh', sel = 0, motionOn = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const DIM_BG = [
+      'none',
+      'linear-gradient(to right, rgba(12,16,10,0) 0%, rgba(12,16,10,0) 34%, rgba(12,16,10,0.58) 36%, rgba(12,16,10,0.58) 100%)',
+      'linear-gradient(to right, rgba(12,16,10,0.58) 0%, rgba(12,16,10,0.58) 34%, rgba(12,16,10,0) 36%, rgba(12,16,10,0) 64%, rgba(12,16,10,0.58) 66%, rgba(12,16,10,0.58) 100%)',
+      'linear-gradient(to right, rgba(12,16,10,0.58) 0%, rgba(12,16,10,0.58) 64%, rgba(12,16,10,0) 66%, rgba(12,16,10,0) 100%)',
+    ];
+    function render() {
+      const d = TEXT[lang];
+      document.getElementById('art-stage').classList.toggle('motion-on', motionOn);
+      document.getElementById('btn-lang').textContent = d.lang;
+      document.getElementById('btn-motion').textContent = motionOn ? d.pause : d.play;
+      document.getElementById('hdr-title').textContent = d.hdrTitle; document.getElementById('hdr-sub').textContent = d.hdrSub;
+      document.getElementById('arch-dim').style.background = DIM_BG[sel];
+      [1, 2, 3].forEach((i) => {
+        const on = sel === 0 || sel === i;
+        const hd = document.getElementById('hd-' + i);
+        hd.querySelector('.ttl').textContent = d.heads[i - 1][0]; hd.querySelector('.sub').textContent = d.heads[i - 1][1];
+        hd.classList.toggle('is-dim', !on);
+        const bl = document.getElementById('bl-' + i); bl.innerHTML = d.bullets[i - 1]; bl.classList.toggle('is-dim', !on);
+        bl.style.borderColor = sel === i ? 'rgba(234,179,72,0.92)' : 'rgba(234,179,72,0.32)';
+        const arr = document.getElementById('arr-' + i); arr.classList.toggle('is-on', on); arr.style.opacity = on ? '1' : '0.25';
+      });
+      document.querySelectorAll('.arch-hit').forEach((b) => b.classList.toggle('is-sel', sel !== 0 && sel === Number(b.dataset.sel)));
+      d.tabs.forEach((lbl, i) => { const btn = document.getElementById('tab-' + i); btn.textContent = lbl; btn.classList.toggle('is-active', i === sel); });
+      const det = d.details[sel];
+      document.getElementById('detail-title').textContent = det.title; document.getElementById('detail-ref').textContent = det.ref; document.getElementById('detail-desc').textContent = det.desc;
+    }
+    document.querySelectorAll('[data-sel]').forEach((el) => el.addEventListener('click', () => { sel = Number(el.dataset.sel); render(); }));
+    document.getElementById('btn-lang').addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; render(); });
+    document.getElementById('btn-motion').addEventListener('click', () => { motionOn = !motionOn; render(); });
+    render();
+  </script>
+</body>
+</html>

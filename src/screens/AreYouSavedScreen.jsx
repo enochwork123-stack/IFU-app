@@ -1,45 +1,15 @@
-import { useEffect, useState } from 'react';
-import { Icon } from '../components/Icon';
-import { JourneyPager } from '../components/JourneyPager';
-import { PageHeader } from '../components/PageHeader';
+import { ExtensionStudyReader } from '../components/content/ExtensionStudyReader';
 
-function SavedAnswer({ storageKey }) {
-  const [answer, setAnswer] = useState('');
-  const storageName = `ifu:${storageKey}`;
-
-  useEffect(() => {
-    setAnswer(window.localStorage.getItem(storageName) ?? '');
-
-    const handleUpdate = () => {
-      setAnswer(window.localStorage.getItem(storageName) ?? '');
-    };
-    window.addEventListener('ifu-answers-updated', handleUpdate);
-    return () => window.removeEventListener('ifu-answers-updated', handleUpdate);
-  }, [storageName]);
-
-  function handleChange(event) {
-    setAnswer(event.target.value);
-    window.localStorage.setItem(storageName, event.target.value);
-  }
-
+function ArticleSection({ id, title, children }) {
   return (
-    <textarea
-      value={answer}
-      onChange={handleChange}
-      rows={3}
-      className="mt-4 min-h-24 w-full resize-y rounded-[1.2rem] border border-outline-variant bg-white/70 p-4 text-base leading-7 text-on-surface outline-none transition focus:border-secondary focus:ring-4 focus:ring-secondary/10"
-      placeholder="在這裡輸入你的答案..."
-    />
-  );
-}
-
-function ArticleSection({ title, children }) {
-  return (
-    <section className="rounded-[2rem] bg-surface-container-lowest p-6 shadow-[0_18px_42px_rgba(40,53,28,0.08)]">
-      <h2 className="font-headline text-[1.75rem] leading-tight text-primary">
+    <section
+      id={id}
+      className="scroll-mt-36 rounded-[2rem] border border-outline-variant/30 bg-surface-container-lowest p-6 sm:p-7 shadow-[0_14px_36px_rgba(40,53,28,0.06)]"
+    >
+      <h2 className="font-headline text-[1.5rem] sm:text-[1.65rem] font-bold leading-tight text-primary">
         {title}
       </h2>
-      <div className="mt-5 space-y-5 text-[1.02rem] leading-8 text-on-surface-variant">
+      <div className="mt-4 space-y-4 text-[1.04rem] leading-8 text-on-surface-variant">
         {children}
       </div>
     </section>
@@ -115,43 +85,34 @@ const proofSections = [
   ['(5) 確實相信主的話', '「我實實在在的告訴你們，那聽我話，又信差我來者的，就有永生；不至於定罪，是已經出死入生了。」（約翰福音 5:24）'],
 ];
 
+const areYouSavedSections = [
+  { id: 'ays-1', title: '1. 引言：教會中的四種人' },
+  { id: 'ays-2', title: '2. 得救是甚麼？' },
+  { id: 'ays-3', title: '3. 得救不是甚麼？' },
+  { id: 'ays-4', title: '4. 得救是今生可知道的嗎？' },
+  { id: 'ays-5', title: '5. 怎樣證明你已得救？' },
+];
+
 export function AreYouSavedScreen() {
   return (
-    <>
-      <PageHeader title="你到底得救了嗎？" backTo="/journey/salvation-assurance" />
-      <main className="px-6 pb-36 pt-8">
-        <section className="rounded-[2.35rem] bg-primary p-8 text-white shadow-[0_28px_72px_rgba(40,53,28,0.22)]">
-          <div className="mb-7 inline-flex rounded-full bg-secondary-fixed px-4 py-1.5 text-[11px] font-extrabold tracking-[0.2em] text-on-secondary-fixed">
-            《得救的確據》延伸學習 (A)
-          </div>
-          <h1 className="font-headline text-[2.35rem] leading-tight">
-            你到底得救了嗎？
-          </h1>
-          <p className="mt-5 text-sm leading-7 text-on-primary-container">
-            Adapted from:《由初信到成長》(陳終道)
-          </p>
-        </section>
-
-        <section className="mt-8 rounded-[2rem] bg-surface-container-low p-6 shadow-[0_18px_42px_rgba(40,53,28,0.08)]">
-          <h2 className="font-headline text-[1.55rem] text-primary">
-            閱讀以下文章，並思考 :
-          </h2>
-          <div className="mt-5 grid gap-4">
-            {reflectionPrompts.map((prompt, index) => (
-              <article key={prompt} className="rounded-[1.45rem] bg-white p-5">
-                <p className="font-headline text-[1.1rem] leading-8 text-primary">
-                  {index + 1}. {prompt}
-                </p>
-                <SavedAnswer storageKey={`are-you-saved-reflection-${index + 1}`} />
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <div className="mt-8 grid gap-6">
-          <ArticleSection title="相關經文 :" />
-
-          <ArticleSection title="1. 引言：教會中的四種人">
+    <ExtensionStudyReader
+      pageTitle="你到底得救了嗎？"
+      backTo="/journey/salvation-assurance"
+      backLabel="得救的確據"
+      badge="《得救的確據》延伸學習 (A)"
+      title="你到底得救了嗎？"
+      subtitle="Adapted from:《由初信到成長》(陳終道)"
+      prompts={reflectionPrompts}
+      storagePrefix="are-you-saved-reflection"
+      sections={areYouSavedSections}
+      estimatedMinutes={10}
+      siblingLink={{
+        to: '/journey/salvation-assurance/faith-vs-superstition',
+        label: '延伸學習 (B)',
+      }}
+    >
+      <div className="grid gap-6">
+        <ArticleSection id="ays-1" title="1. 引言：教會中的四種人">
             <p>許多人對於信耶穌有錯誤的觀念，認為信耶穌就是參加教會。</p>
             <p>你到底得救了嗎？這可能是個熟悉的問題，是個很普通、很初步的問題，但是它的確是個非常重要的問題。在今天的教會裏面常有這幾種人：</p>
             <ul className="space-y-3">
@@ -166,7 +127,7 @@ export function AreYouSavedScreen() {
             <p>今天教會的情形剛剛相反。我們問一個人信了主沒有，他說信了。若是問他得救了沒有，他說不知道或者還沒有。一個人哪會信了主卻還沒有得救呢？得救了才算信主。所以今天所謂的「信徒」，其實許多只是「入教」而已！真正的信心，在於基督的生命進入人心裏。</p>
           </ArticleSection>
 
-          <ArticleSection title="2. 得救是甚麼？">
+          <ArticleSection id="ays-2" title="2. 得救是甚麼？">
             <p>「得救」到底是甚麼意思呢？當我們問「你到底得救了沒有」時，我們所指的「得救」是甚麼得救呢？</p>
             <SubSection title="(1)「得救」指「罪得赦免」">
               <QuoteBlock>「眾先知也為祂作見證說：『凡信祂的人必因祂的名得蒙赦罪。』」（使徒行傳 10:43）</QuoteBlock>
@@ -186,7 +147,7 @@ export function AreYouSavedScreen() {
             </SubSection>
           </ArticleSection>
 
-          <ArticleSection title="3. 得救不是甚麼？">
+          <ArticleSection id="ays-3" title="3. 得救不是甚麼？">
             <p>我們上面所講的是「得救」的正面意思，就是得赦罪、得稱義和得生命。但得救的反面意思（不是甚麼）也是我們應該注意的，因為許多基督徒有各種錯誤的得救觀念。他們把這些錯誤的觀念當作是得救的經歷，就不去尋求得救的真正經歷，這就是許多人沒有得救卻自以為得救的原因。所以，「得救不是甚麼」也是我們應該注意的。</p>
             {notSavedSections.map((section) => (
               <SubSection key={section.title} title={section.title}>
@@ -197,7 +158,7 @@ export function AreYouSavedScreen() {
             ))}
           </ArticleSection>
 
-          <ArticleSection title="4. 得救是今生可知道的嗎？">
+          <ArticleSection id="ays-4" title="4. 得救是今生可知道的嗎？">
             <p>在 約翰一書 5:13，使徒約翰說他寫這些話的目的是甚麼呢？是要他們知道自己有永生。可見「有永生」是可知道的。</p>
             <SubSection title="(1) 今生確實可知">
               <QuoteBlock>「我實在告訴你，今日你要同我在樂園裏了。」（路加福音 23:43）</QuoteBlock>
@@ -214,7 +175,7 @@ export function AreYouSavedScreen() {
             </SubSection>
           </ArticleSection>
 
-          <ArticleSection title="5. 怎樣證明你已得救？">
+          <ArticleSection id="ays-5" title="5. 怎樣證明你已得救？">
             {proofSections.map(([title, quote]) => (
               <SubSection key={title} title={title}>
                 <QuoteBlock>{quote}</QuoteBlock>
@@ -230,12 +191,7 @@ export function AreYouSavedScreen() {
             <p>惟願我們每個人不但是有清楚得救的經歷，也清楚知道我們實在是已經得救了，並且要過一個與得救基督徒相稱的生活。讓我們用施洗約翰所說的一句話作本文的結束。</p>
             <QuoteBlock>「你們要結出果子來，與悔改的心相稱。」（馬太福音 3:8）</QuoteBlock>
           </ArticleSection>
-        </div>
-
-        <section className="mt-8">
-          <JourneyPager previous={{ to: '/journey/salvation-assurance', label: '得救的確據' }} />
-        </section>
-      </main>
-    </>
+      </div>
+    </ExtensionStudyReader>
   );
 }

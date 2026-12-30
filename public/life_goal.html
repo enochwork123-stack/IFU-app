@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>人生目的：現代互動圖解 | Life Goal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg: #121810; --panel: rgba(24, 33, 21, 0.9); --border: rgba(234, 179, 72, 0.25); --gold: #eab348; --gold-soft: #f5d896; --parchment: #f6f2e9; --muted: #b8b8a8; --sage: #52b788; --rose: #e05a6d; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #121810; color: var(--parchment); font-family: 'Outfit', 'Noto Sans TC', sans-serif; user-select: none; -webkit-font-smoothing: antialiased; }
+    .shell { display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; }
+    header { flex-shrink: 0; padding: 8px 14px; z-index: 30; background: rgba(15, 20, 12, 0.92); border-bottom: 1px solid rgba(234, 179, 72, 0.18); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .hdr-copy h1 { font-family: 'Noto Serif TC', serif; font-size: clamp(12px, 2.4vw, 15px); font-weight: 900; }
+    .hdr-copy p { font-size: 10px; color: var(--gold-soft); }
+    .hdr-actions { display: inline-flex; gap: 6px; }
+    .chip { border: 1px solid var(--border); background: rgba(24, 33, 21, 0.9); color: var(--parchment); border-radius: 9px; padding: 4px 9px; font-size: 10.5px; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .stage-wrap { position: relative; flex: 1; min-height: 0; width: 100%; container-type: size; display: grid; place-items: center; overflow: hidden; background: #121810; }
+    .art-stage { position: relative; aspect-ratio: 4 / 3; width: min(100cqw, calc(100cqh * 4 / 3)); height: min(100cqh, calc(100cqw * 3 / 4)); overflow: hidden; }
+    .base-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 0.5s ease; }
+    .art-stage.is-distracted .base-art { filter: brightness(0.78) saturate(0.68); }
+    .vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 42px 12px rgba(18, 24, 16, 0.72); }
+    svg.overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+    @keyframes flowDash { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -44; } }
+    @media (prefers-reduced-motion: no-preference) { .art-stage.motion-on .gold-flow.is-on { animation: flowDash 1.9s linear infinite; } }
+
+    .pin-layer { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+    .tag { position: absolute; transform: translate(-50%, -50%); padding: 2.5px 9px; border-radius: 999px; white-space: nowrap; font-size: clamp(7.5px, 1.2cqw, 10.5px); font-weight: 800; box-shadow: 0 4px 14px rgba(0,0,0,0.52); border: 1px solid; text-align: center; line-height: 1.25; }
+    .tag-gold { background: rgba(42, 31, 10, 0.94); border-color: rgba(234, 179, 72, 0.92); color: #fce8b2; }
+    .tag-sage { background: rgba(16, 38, 26, 0.94); border-color: rgba(82, 183, 136, 0.88); color: #ccf5df; }
+    .tag-rose { background: rgba(50, 19, 25, 0.94); border-color: rgba(224, 90, 109, 0.85); color: #ffd4da; }
+    .tag-dark { background: rgba(16, 22, 14, 0.92); border-color: rgba(245, 216, 150, 0.45); color: #f6f2e9; }
+
+    /* Gallery-Framed Painterly Earthly-Factor Picture Cards */
+    .dist-card {
+      position: absolute; transform: translate(-50%, -50%);
+      pointer-events: auto; cursor: pointer;
+      width: clamp(54px, 10.5cqw, 104px);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 3.5px; border-radius: 10px;
+      font-family: inherit;
+      border: 1.5px solid rgba(234, 179, 72, 0.48);
+      background: linear-gradient(180deg, rgba(24, 28, 20, 0.96), rgba(16, 19, 14, 0.98));
+      color: #efe9dc;
+      box-shadow: 0 7px 18px rgba(0, 0, 0, 0.62);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+    .dist-card:hover { transform: translate(-50%, -50%) scale(1.06); border-color: rgba(245, 216, 150, 0.9); }
+    .dist-card.is-active {
+      border-color: #fda4af;
+      background: linear-gradient(180deg, rgba(96, 28, 40, 0.96), rgba(54, 16, 23, 0.98));
+      box-shadow: 0 0 20px rgba(224, 90, 109, 0.55), 0 8px 18px rgba(0, 0, 0, 0.65);
+      color: #fff;
+    }
+    .dist-thumb {
+      width: 100%; aspect-ratio: 4 / 3; object-fit: cover;
+      border-radius: 6px; display: block;
+      border: 1px solid rgba(245, 216, 150, 0.24);
+    }
+    .dist-lbl {
+      font-size: clamp(7px, 1.1cqw, 10px); font-weight: 800; line-height: 1.1;
+      padding-bottom: 1px; white-space: nowrap;
+    }
+
+    /* Framed Medallion Emblem resting right on the cognac leather armchair throne */
+    .throne-emblem {
+      position: absolute; left: 66%; top: 58%; transform: translate(-50%, -50%);
+      width: clamp(50px, 8.6cqw, 82px); height: clamp(50px, 8.6cqw, 82px);
+      border-radius: 999px; display: grid; place-items: center; overflow: hidden;
+      background: rgba(18, 24, 16, 0.84); border: 2.5px solid rgba(245, 216, 150, 0.92);
+      box-shadow: 0 0 28px rgba(234, 179, 72, 0.5), 0 8px 20px rgba(0, 0, 0, 0.55);
+      pointer-events: none; transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .art-stage.is-distracted .throne-emblem {
+      border-color: rgba(244, 114, 134, 0.95);
+      box-shadow: 0 0 26px rgba(224, 90, 109, 0.55), 0 8px 20px rgba(0, 0, 0, 0.6);
+    }
+    .throne-emblem img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    footer { flex-shrink: 0; z-index: 30; background: rgba(13, 18, 11, 0.96); border-top: 1px solid rgba(234, 179, 72, 0.2); padding: 9px 12px; }
+    .controls-inner { max-width: 740px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+    .lord-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .lord-btn { padding: 6px 6px; border-radius: 9px; cursor: pointer; border: 1px solid rgba(246, 242, 233, 0.14); background: rgba(24, 33, 21, 0.86); color: var(--muted); font-family: inherit; font-size: 10.5px; font-weight: 800; }
+    #b-christ { grid-column: 1 / -1; }
+    .lord-btn.is-christ { background: linear-gradient(135deg, #d89b2c, #f3cf78); color: #161c11; border-color: #f6dc93; }
+    .lord-btn.is-dist { background: rgba(196, 67, 86, 0.9); color: #fff6f7; border-color: #ef8a98; }
+    .status-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 6px 11px; font-size: 10.5px; line-height: 1.42; color: var(--parchment); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="hdr-copy">
+        <h1 id="hdr-title">人生目的 · 誰坐在你人生的寶座作主？</h1>
+        <p id="hdr-sub">點選右側油畫小圖，比較「讓基督作主」與「暫時令人麻醉」的追求</p>
+      </div>
+      <div class="hdr-actions">
+        <button id="btn-lang" class="chip" type="button">EN</button>
+        <button id="btn-motion" class="chip" type="button">暫停動態</button>
+      </div>
+    </header>
+    <div class="stage-wrap">
+      <div id="art-stage" class="art-stage motion-on">
+        <img src="./assets/infographic-ch11-life-goal.jpg" alt="現代書房內拱窗望見金色天國異象、書桌敞開聖經、左下伸出扶助之手，十字架陽光映照皮革寶座。" class="base-art" />
+        <div class="vignette"></div>
+        <svg class="overlay" viewBox="0 0 1200 900" aria-hidden="true">
+          <defs>
+            <marker id="arrGold" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto"><polygon points="0 0, 8 3.5, 0 7" fill="#f5d896" /></marker>
+            <marker id="arrRose" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><polygon points="0 0, 7 3, 0 6" fill="#e05a6d" /></marker>
+          </defs>
+          <!-- Action (Helping Hand) -> God's Kingdom (Heaven) & God's Righteousness (Bible) -->
+          <path id="arr-kingdom" class="gold-flow is-on" d="M 152 720 C 102 612, 102 515, 152 414" fill="none" stroke="#52b788" stroke-width="5" stroke-dasharray="10 8" marker-end="url(#arrGold)" />
+          <path id="arr-righteous" class="gold-flow is-on" d="M 210 726 C 234 686, 250 650, 266 614" fill="none" stroke="#eab348" stroke-width="5" stroke-dasharray="10 8" marker-end="url(#arrGold)" />
+          <!-- True Direction (Cross + Bible) -> Armchair Throne -->
+          <path id="arr-christ" class="gold-flow is-on" d="M 562 264 C 630 318, 682 374, 738 446" fill="none" stroke="#f7da88" stroke-width="6.5" stroke-dasharray="12 8" marker-end="url(#arrGold)" />
+          <!-- Earthly Factor Cards -> Blocked arrows toward Throne -->
+          <g>
+            <path d="M 1012 224 L 882 406" stroke="#e05a6d" stroke-width="2.5" stroke-dasharray="7 7" marker-end="url(#arrRose)" opacity="0.62" />
+            <path d="M 1012 396 L 896 472" stroke="#e05a6d" stroke-width="2.5" stroke-dasharray="7 7" marker-end="url(#arrRose)" opacity="0.62" />
+            <path d="M 1012 566 L 902 554" stroke="#e05a6d" stroke-width="2.5" stroke-dasharray="7 7" marker-end="url(#arrRose)" opacity="0.62" />
+            <path d="M 1012 736 L 894 636" stroke="#e05a6d" stroke-width="2.5" stroke-dasharray="7 7" marker-end="url(#arrRose)" opacity="0.62" />
+          </g>
+          <g id="x-marks">
+            <g transform="translate(948 315)"><circle r="12" fill="#2c1518" stroke="#e05a6d" stroke-width="2" /><path d="M-4.5 -4.5 L4.5 4.5 M4.5 -4.5 L-4.5 4.5" stroke="#ffbec8" stroke-width="2.4" stroke-linecap="round" /></g>
+            <g transform="translate(954 434)"><circle r="12" fill="#2c1518" stroke="#e05a6d" stroke-width="2" /><path d="M-4.5 -4.5 L4.5 4.5 M4.5 -4.5 L-4.5 4.5" stroke="#ffbec8" stroke-width="2.4" stroke-linecap="round" /></g>
+            <g transform="translate(956 560)"><circle r="12" fill="#2c1518" stroke="#e05a6d" stroke-width="2" /><path d="M-4.5 -4.5 L4.5 4.5 M4.5 -4.5 L-4.5 4.5" stroke="#ffbec8" stroke-width="2.4" stroke-linecap="round" /></g>
+            <g transform="translate(952 686)"><circle r="12" fill="#2c1518" stroke="#e05a6d" stroke-width="2" /><path d="M-4.5 -4.5 L4.5 4.5 M4.5 -4.5 L-4.5 4.5" stroke="#ffbec8" stroke-width="2.4" stroke-linecap="round" /></g>
+          </g>
+        </svg>
+        <div class="pin-layer">
+          <div id="tag-kingdom" class="tag tag-sage" style="left:19%;top:9%;"></div>
+          <div id="tag-righteous" class="tag tag-gold" style="left:25%;top:49%;"></div>
+          <div id="tag-action" class="tag tag-dark" style="left:17%;top:94%;"></div>
+          <div id="tag-rightdir" class="tag tag-gold" style="left:47%;top:9%;"></div>
+          <div id="tag-throne" class="tag tag-gold" style="left:65%;top:94%;"></div>
+          <div id="throne-emblem" class="throne-emblem"></div>
+
+          <div id="tag-temp" class="tag tag-rose" style="left:89%;top:8%;"></div>
+          <!-- 4 Cohesive Painterly Picture Cards for Earthly Pursuits -->
+          <button type="button" class="dist-card" data-lord="entertain" id="d-entertain" style="left:90%;top:24.5%;">
+            <img src="./assets/ch11-factor-entertain.jpg" alt="" class="dist-thumb" />
+            <span class="dist-lbl" id="dl-entertain">娛樂消遣</span>
+          </button>
+          <button type="button" class="dist-card" data-lord="work" id="d-work" style="left:90%;top:44%;">
+            <img src="./assets/ch11-factor-work.jpg" alt="" class="dist-thumb" />
+            <span class="dist-lbl" id="dl-work">工作</span>
+          </button>
+          <button type="button" class="dist-card" data-lord="fame" id="d-fame" style="left:90%;top:63.5%;">
+            <img src="./assets/ch11-factor-fame.jpg" alt="" class="dist-thumb" />
+            <span class="dist-lbl" id="dl-fame">名譽地位</span>
+          </button>
+          <button type="button" class="dist-card" data-lord="money" id="d-money" style="left:90%;top:83%;">
+            <img src="./assets/ch11-factor-money.jpg" alt="" class="dist-thumb" />
+            <span class="dist-lbl" id="dl-money">金錢</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <div class="controls-inner">
+        <div class="lord-row">
+          <button type="button" class="lord-btn is-christ" data-lord="christ" id="b-christ"></button>
+          <button type="button" class="lord-btn" data-lord="entertain" id="b-entertain"></button>
+          <button type="button" class="lord-btn" data-lord="work" id="b-work"></button>
+          <button type="button" class="lord-btn" data-lord="fame" id="b-fame"></button>
+          <button type="button" class="lord-btn" data-lord="money" id="b-money"></button>
+        </div>
+        <div id="status-msg" class="status-card"></div>
+      </div>
+    </footer>
+  </div>
+  <script>
+    const EMBLEMS = {
+      christ: '<svg viewBox="0 0 36 36" width="66%" height="66%"><path d="M18 4v28M8 14h20" stroke="#f5d896" stroke-width="4.5" stroke-linecap="round"/></svg>',
+      entertain: '<img src="./assets/ch11-factor-entertain.jpg" alt="娛樂消遣" />',
+      work: '<img src="./assets/ch11-factor-work.jpg" alt="工作" />',
+      fame: '<img src="./assets/ch11-factor-fame.jpg" alt="名譽地位" />',
+      money: '<img src="./assets/ch11-factor-money.jpg" alt="金錢" />',
+    };
+    const TEXT = {
+      zh: {
+        lang: 'EN', pause: '暫停動態', play: '播放動態',
+        hdrTitle: '人生目的 · 誰坐在你人生的寶座作主？', hdrSub: '點選右側油畫小圖，比較「讓基督作主」與「暫時令人麻醉」的追求',
+        kingdom: '神的國 · 天國異象<br />太 28:19-20', righteous: '神的義 · 遵行聖經<br />約 14:21', action: '實際行動 · 扶助行道（太 6:33）',
+        rightdir: '正確人生方向<br />神 · 十架 · 聖經', throneChrist: '基督坐在你人生的寶座（加 2:20）', throneDist: '暫時的追求佔據了寶座', temp: '暫時令人麻醉',
+        btnChrist: '讓基督坐上寶座（正確方向）',
+        labels: { entertain: '娛樂消遣', work: '工作', fame: '名譽地位', money: '金錢' },
+        short: { entertain: '娛樂', work: '工作', fame: '名譽', money: '金錢' },
+        msgs: {
+          christ: '「你們要先求他的國和他的義，這些東西都要加給你們了。」（太 6:33）讓基督坐在人生寶座，便經歷真正豐盛的生命（約 10:10）。',
+          entertain: '娛樂消遣只能帶來片刻放鬆，若成為人生重心，過後反而更容易感到空虛。',
+          work: '工作是恩典，但若當作唯一主宰，容易陷入焦慮與失衡，忽略神與身邊的人。',
+          fame: '名譽掌聲轉瞬即逝，不能取代神無條件的愛與永恆價值。',
+          money: '金錢是好僕人，卻是壞主人；它買不到內心平安、真愛與永生。',
+        },
+      },
+      en: {
+        lang: '中文', pause: 'Pause', play: 'Play',
+        hdrTitle: 'Life Goal · Who Sits on Your Throne?', hdrSub: 'Compare letting Christ reign vs. temporary earthly pursuits',
+        kingdom: 'God’s Kingdom · Heaven<br />Matt 28:19-20', righteous: 'Righteousness<br />Jn 14:21', action: 'Helping Action (Matt 6:33)',
+        rightdir: 'True Direction<br />God · Cross · Bible', throneChrist: 'Christ Reigns (Gal 2:20)', throneDist: 'Temporary pursuit on throne', temp: 'Temporary Numbs',
+        btnChrist: 'Let Christ Reign (True Purpose)',
+        labels: { entertain: 'Entertainment', work: 'Work', fame: 'Status', money: 'Money' },
+        short: { entertain: 'Fun', work: 'Work', fame: 'Status', money: 'Money' },
+        msgs: {
+          christ: '"Seek first the kingdom of God and his righteousness…" (Matt 6:33). Abundant life in Christ (Jn 10:10)!',
+          entertain: 'Entertainment gives brief relief yet leaves the heart empty as a life goal.',
+          work: 'Work is a gift, yet as a master it drains peace and crowds out God.',
+          fame: 'Status fades quickly and cannot replace God’s love.',
+          money: 'Money is a useful tool but a cruel master—it cannot buy lasting peace or eternal life.',
+        },
+      },
+    };
+    let lang = 'zh', lord = 'christ', motionOn = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    function render() {
+      const d = TEXT[lang], isChrist = lord === 'christ';
+      const stage = document.getElementById('art-stage');
+      stage.classList.toggle('is-distracted', !isChrist); stage.classList.toggle('motion-on', motionOn);
+      document.getElementById('btn-lang').textContent = d.lang; document.getElementById('btn-motion').textContent = motionOn ? d.pause : d.play;
+      document.getElementById('hdr-title').textContent = d.hdrTitle; document.getElementById('hdr-sub').textContent = d.hdrSub;
+      document.getElementById('tag-kingdom').innerHTML = d.kingdom; document.getElementById('tag-righteous').innerHTML = d.righteous;
+      document.getElementById('tag-action').textContent = d.action; document.getElementById('tag-rightdir').innerHTML = d.rightdir;
+      document.getElementById('tag-throne').textContent = isChrist ? d.throneChrist : d.throneDist;
+      document.getElementById('tag-throne').className = isChrist ? 'tag tag-gold' : 'tag tag-rose';
+      document.getElementById('tag-temp').textContent = d.temp;
+      document.getElementById('throne-emblem').innerHTML = EMBLEMS[lord];
+      document.getElementById('b-christ').textContent = d.btnChrist;
+      document.getElementById('b-christ').className = 'lord-btn' + (isChrist ? ' is-christ' : '');
+      ['arr-kingdom', 'arr-righteous', 'arr-christ'].forEach((id) => { const el = document.getElementById(id); el.classList.toggle('is-on', isChrist); el.setAttribute('opacity', isChrist ? '0.96' : '0.22'); });
+      document.getElementById('x-marks').style.opacity = isChrist ? '1' : '0.28';
+      ['entertain', 'work', 'fame', 'money'].forEach((k) => {
+        document.getElementById('dl-' + k).textContent = d.labels[k];
+        document.getElementById('d-' + k).classList.toggle('is-active', lord === k);
+        document.getElementById('b-' + k).textContent = d.short[k];
+        document.getElementById('b-' + k).className = 'lord-btn' + (lord === k ? ' is-dist' : '');
+      });
+      document.getElementById('status-msg').textContent = d.msgs[lord];
+    }
+    document.querySelectorAll('[data-lord]').forEach((el) => el.addEventListener('click', () => { lord = el.dataset.lord; render(); }));
+    document.getElementById('btn-lang').addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; render(); });
+    document.getElementById('btn-motion').addEventListener('click', () => { motionOn = !motionOn; render(); });
+    render();
+  </script>
+</body>
+</html>

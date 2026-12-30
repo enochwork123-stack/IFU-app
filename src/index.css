@@ -193,6 +193,33 @@
     padding-inline: clamp(1.5rem, 3vw, 3rem);
   }
 
+  [data-ui-mode='desktop'] .ifu-route-viewport > .ifu-extension-toolbar {
+    margin-inline: auto;
+    max-width: 72rem;
+    border-radius: 0 0 1rem 1rem;
+  }
+
+  .ifu-reader-prose-sm p,
+  .ifu-reader-prose-sm li,
+  .ifu-reader-prose-sm blockquote {
+    font-size: 0.95rem;
+    line-height: 1.75rem;
+  }
+
+  .ifu-reader-prose-md p,
+  .ifu-reader-prose-md li,
+  .ifu-reader-prose-md blockquote {
+    font-size: 1.04rem;
+    line-height: 2rem;
+  }
+
+  .ifu-reader-prose-lg p,
+  .ifu-reader-prose-lg li,
+  .ifu-reader-prose-lg blockquote {
+    font-size: 1.16rem;
+    line-height: 2.25rem;
+  }
+
   [data-ui-mode='desktop'] .ifu-content-image {
     height: auto;
     aspect-ratio: 16 / 9;

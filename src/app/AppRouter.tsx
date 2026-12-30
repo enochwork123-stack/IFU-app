@@ -67,12 +67,60 @@ import { ProtectedRoute } from '../components/ProtectedRoute';
 import { LoginScreen } from '../screens/LoginScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 
+const BASE_TITLE = '基督門徒訓練 | IFU 互動學習';
+
+const ROUTE_TITLES: Record<string, string> = {
+  [ROUTE_REGISTRY.HOME]: BASE_TITLE,
+  [ROUTE_REGISTRY.JOURNEY]: '初信栽培',
+  [ROUTE_REGISTRY.LIBRARY]: '自修學習',
+  [ROUTE_REGISTRY.CREATION]: '神的創造',
+  [ROUTE_REGISTRY.PROBLEM]: '人的問題',
+  [ROUTE_REGISTRY.BRIDGE]: '神的拯救',
+  [ROUTE_REGISTRY.RESPONSE]: '人的回應',
+  [ROUTE_REGISTRY.SALVATION_ASSURANCE]: '得救的確據',
+  [ROUTE_REGISTRY.SALVATION_ASSURANCE_ARE_YOU_SAVED]: '你到底得救了嗎？',
+  [ROUTE_REGISTRY.SALVATION_ASSURANCE_FAITH_VS_SUPERSTITION]: '確信 vs 迷信',
+  [ROUTE_REGISTRY.QUIET_TIME]: '靈修',
+  [ROUTE_REGISTRY.QUIET_TIME_SEVEN_MINUTES_WITH_GOD]: '七分鐘與神獨處',
+  [ROUTE_REGISTRY.QUIET_TIME_NEW_TO_YOU]: 'If Quiet Time is New to You',
+  [ROUTE_REGISTRY.PRAYER_ASSURANCE]: '禱告的確據',
+  [ROUTE_REGISTRY.PRAYER_ASSURANCE_POUR_OUT_YOUR_HEART]: '向神傾心吐意',
+  [ROUTE_REGISTRY.PRAYER_ASSURANCE_HOW_DO_WE_PRAY]: 'How Do We Pray?',
+  [ROUTE_REGISTRY.FORGIVENESS_ASSURANCE]: '赦罪的確據',
+  [ROUTE_REGISTRY.FORGIVENESS_ASSURANCE_CONFESSION_AND_FORGIVENESS]: '認罪與赦罪',
+  [ROUTE_REGISTRY.FORGIVENESS_ASSURANCE_HOW_CAN_SIN_BE_FORGIVEN]: '罪怎能得赦免？',
+  [ROUTE_REGISTRY.VICTORY_ASSURANCE]: '得勝的確據',
+  [ROUTE_REGISTRY.VICTORY_ASSURANCE_GROWING_THROUGH_TEMPTATION]: '在試探中成長',
+  [ROUTE_REGISTRY.VICTORY_ASSURANCE_OVERCOMING_TEMPTATION]: '戰勝試探',
+  [ROUTE_REGISTRY.BIBLE_AUTHORITY]: '聖經的權威',
+  [ROUTE_REGISTRY.BIBLE_AUTHORITY_IS_GODS_WORD]: '聖經是否神的話',
+  [ROUTE_REGISTRY.BIBLE_AUTHORITY_TEXT_RELIABLE]: '聖經文獻可靠嗎',
+  [ROUTE_REGISTRY.BIBLE_INTAKE]: '持守神的話',
+  [ROUTE_REGISTRY.BIBLE_INTAKE_WORD_HAND]: '聖經手',
+  [ROUTE_REGISTRY.BIBLE_INTAKE_GRASPING_GODS_WORD]: '掌握神的話',
+  [ROUTE_REGISTRY.EFFECTIVE_PRAYER]: '有效的祈禱',
+  [ROUTE_REGISTRY.EFFECTIVE_PRAYER_ACCEPTABLE_PRAYER]: '神悅納的禱告',
+  [ROUTE_REGISTRY.EFFECTIVE_PRAYER_FRIENDSHIP_WITH_GOD]: '成為神的摯友',
+  [ROUTE_REGISTRY.FELLOWSHIP]: '團契互助',
+  [ROUTE_REGISTRY.FELLOWSHIP_DO_NOT_WALK_ALONE]: '不要獨行',
+  [ROUTE_REGISTRY.FELLOWSHIP_CHURCH_FAMILY]: '教會家庭',
+  [ROUTE_REGISTRY.WITNESSING]: '見證主',
+  [ROUTE_REGISTRY.WITNESSING_PERSONAL_TESTIMONY]: '我的個人得救見證',
+  [ROUTE_REGISTRY.LIFE_GOAL]: '人生目的',
+  [ROUTE_REGISTRY.SPIRITUAL_GROWTH]: '屬靈生命的成長',
+  [ROUTE_REGISTRY.PROFILE]: '個人檔案',
+  [ROUTE_REGISTRY.LOGIN]: '登錄',
+};
+
 const AppLayout: React.FC = () => {
   const location = useLocation();
   const routeViewportRef = React.useRef<HTMLElement | null>(null);
 
   React.useEffect(() => {
     routeViewportRef.current?.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    const title = ROUTE_TITLES[location.pathname];
+    document.title =
+      title && title !== BASE_TITLE ? `${title} — 基督門徒訓練` : BASE_TITLE;
   }, [location.pathname]);
 
   return (

@@ -1,11 +1,15 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { Icon } from '../components/Icon';
 import { JourneyPager } from '../components/JourneyPager';
 import { PageHeader } from '../components/PageHeader';
-import { useAppContent } from '../context/ContentContext';
 import { SavedAnswer } from '../components/SavedAnswer';
+import { BibleBooksExplorer } from '../components/interactive/BibleBooksExplorer';
 import { assetPath } from '../utils/assets';
+import {
+  ExtensionCard,
+  LessonHeroBanner,
+  ScriptureToggle,
+} from '../components/lesson/LessonPrimitives';
 
 const oldTestamentBooks =
   '創 創世紀 Genesis; 出 出埃及記 Exodus; 利 利未記 Leviticus; 民 民數記 Numbers; 申 申命記 Deuteronomy; 書 約書亞記 Joshua; 士 士師記 Judges; 得 路得記 Ruth; 撒上 撒母耳記上 1 Samuel; 撒下 撒母耳記下 2 Samuel; 王上 列王記上 1 Kings; 王下 列王記下 2 Kings; 代上 歷代志上 1 Chronicles; 代下 歷代志下 2 Chronicles; 拉 以斯拉記 Ezra; 尼 尼希米記 Nehemiah; 斯 以斯帖記 Esther; 伯 約伯記 Job; 詩 詩篇 Psalms; 箴 箴言 Proverbs; 傳 傳道書 Ecclesiastes; 歌 雅歌 Song of Songs; 賽 以賽亞書 Isaiah; 耶 耶利米書 Jeremiah; 哀 耶利米哀歌 Lamentations; 結 以西結書 Ezekiel; 但 但以理書 Daniel; 何 何西阿書 Hosea; 珥 約珥書 Joel; 摩 阿摩司書 Amos; 俄 俄巴底亞書 Obadiah; 拿 約拿書 Jonah; 彌 彌迦書 Micah; 鴻 那鴻書 Nahum; 哈 哈巴谷書 Habakkuk; 番 西番雅書 Zephaniah; 該 哈該書 Haggai; 亞 撒迦利亞 Zechariah; 瑪 瑪拉基書 Malachi';
@@ -27,46 +31,6 @@ function parseBookRows(bookList) {
 
 const oldTestamentRows = parseBookRows(oldTestamentBooks);
 const newTestamentRows = parseBookRows(newTestamentBooks);
-
-function ScriptureToggle({ scripture }) {
-  const [isOpen, setIsOpen] = useState(false);
-
-  if (!scripture) return null;
-
-  return (
-    <div className="rounded-[1.45rem] border border-outline-variant/60 bg-surface-container-lowest">
-      <button
-        type="button"
-        onClick={() => setIsOpen((current) => !current)}
-        className="flex w-full items-center justify-between gap-4 p-4 text-left text-primary"
-      >
-        <span>
-          {scripture.book && (
-            <span className="block font-body text-[11px] font-extrabold tracking-[0.2em] text-secondary">
-              {scripture.book}
-            </span>
-          )}
-          <span className="mt-1 block font-headline text-[1.15rem] leading-tight">
-            {scripture.reference}
-          </span>
-        </span>
-        <Icon name={isOpen ? 'expand_less' : 'expand_more'} className="shrink-0 text-[24px] text-secondary" />
-      </button>
-      {isOpen ? (
-        <div className="border-t border-outline-variant/50 px-4 pb-5 pt-4">
-          <p className="font-headline text-[1.05rem] leading-8 text-primary">
-            {scripture.chinese}
-          </p>
-          {scripture.english && (
-            <p className="mt-4 text-sm leading-7 text-on-surface-variant">
-              {scripture.english}
-            </p>
-          )}
-        </div>
-      ) : null}
-    </div>
-  );
-}
 
 function BookTable({ title, rows }) {
   return (
@@ -405,27 +369,28 @@ function QuietTimeSandwichSection() {
 export function QuietTimeScreen() {
   const [showAppendix, setShowAppendix] = useState(false);
 
+  useEffect(() => {
+    if (!showAppendix) return;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setShowAppendix(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showAppendix]);
+
   return (
     <>
       <PageHeader title="靈修" backTo="/journey" />
 
       <main className="px-6 pb-36 pt-8">
-        {/* Standard Chapter Hero Banner matching chapters 3, 4, 5 */}
-        <section className="relative overflow-hidden rounded-[2.35rem] bg-primary p-8 text-white shadow-[0_28px_72px_rgba(40,53,28,0.22)]">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(255,223,160,0.18),_transparent_32%),linear-gradient(135deg,_rgba(255,255,255,0.05),_transparent_55%)]" />
-          <div className="relative">
-            <div className="mb-7 inline-flex rounded-full bg-secondary-fixed px-4 py-1.5 text-[11px] font-extrabold tracking-[0.2em] text-on-secondary-fixed">
-              新生命栽培 : (2)
-            </div>
-            <h2 className="font-headline text-[2.4rem] leading-tight">
-              靈修
-            </h2>
-            <p className="mt-2 font-medium text-secondary-fixed font-body">Quiet Time</p>
-            <p className="mt-5 text-[1.08rem] leading-8 text-on-primary-container">
-              靈修是每天分別時間單獨與神親近，藉著讀經聆聽神的話語、藉著禱告向神傾心吐意，使我們靈命持續成長、與主建立親密的關係。
-            </p>
-          </div>
-        </section>
+        {/* Standard Chapter Hero Banner matching chapters 1–12 */}
+        <LessonHeroBanner
+          badge="新生命栽培 : (2)"
+          title="靈修"
+          subtitle="Quiet Time"
+          description="靈修是每天分別時間單獨與神親近，藉著讀經聆聽神的話語、藉著禱告向神傾心吐意，使我們靈命持續成長、與主建立親密的關係。"
+          stepId="quiet-time"
+        />
 
         <section className="mt-8 grid gap-5">
           {/* Question 1 Table */}
@@ -462,50 +427,20 @@ export function QuietTimeScreen() {
           </section>
 
           {/* Extension Card A */}
-          <section className="rounded-[2rem] bg-surface-container-low p-6 shadow-[0_18px_42px_rgba(40,53,28,0.08)]">
-            <div className="flex items-center gap-3 text-secondary">
-              <Icon name="extension" className="text-[22px]" />
-              <p className="font-body text-[11px] font-extrabold tracking-[0.2em]">
-                延伸學習 (A)
-              </p>
-            </div>
-            <h3 className="mt-4 font-headline text-[1.55rem] leading-tight text-primary">
-              七分鐘與神獨處
-            </h3>
-            <p className="mt-2 text-xs text-on-surface-variant leading-relaxed">
-              延伸學習 ACTS 禱告步驟、七分鐘摘要表與 Cambridge Seven 材料。
-            </p>
-            <Link
-              to="/journey/quiet-time/seven-minutes-with-god"
-              className="mt-6 inline-flex items-center gap-3 rounded-full bg-secondary px-6 py-3 text-sm font-extrabold tracking-[0.12em] text-white shadow-[0_14px_34px_rgba(121,89,0,0.22)] transition-all hover:brightness-105 active:scale-95"
-            >
-              開始延伸學習
-              <Icon name="arrow_forward" className="text-[18px]" />
-            </Link>
-          </section>
+          <ExtensionCard
+            badge="延伸學習 (A)"
+            title="七分鐘與神獨處"
+            description="延伸學習 ACTS 禱告步驟、七分鐘摘要表與 Cambridge Seven 材料。"
+            to="/journey/quiet-time/seven-minutes-with-god"
+          />
 
           {/* Extension Card B */}
-          <section className="rounded-[2rem] bg-surface-container-low p-6 shadow-[0_18px_42px_rgba(40,53,28,0.08)]">
-            <div className="flex items-center gap-3 text-secondary">
-              <Icon name="extension" className="text-[22px]" />
-              <p className="font-body text-[11px] font-extrabold tracking-[0.2em]">
-                延伸學習 (B)
-              </p>
-            </div>
-            <h3 className="mt-4 font-headline text-[1.55rem] leading-tight text-primary">
-              If Quiet Time is New to You
-            </h3>
-            <p className="mt-2 text-xs text-on-surface-variant leading-relaxed">
-              延伸學習靈修的入門指引、心態準備與實踐步驟。
-            </p>
-            <Link
-              to="/journey/quiet-time/new-to-you"
-              className="mt-6 inline-flex items-center gap-3 rounded-full bg-secondary px-6 py-3 text-sm font-extrabold tracking-[0.12em] text-white shadow-[0_14px_34px_rgba(121,89,0,0.22)] transition-all hover:brightness-105 active:scale-95"
-            >
-              開始延伸學習
-              <Icon name="arrow_forward" className="text-[18px]" />
-            </Link>
-          </section>
+          <ExtensionCard
+            badge="延伸學習 (B)"
+            title="If Quiet Time is New to You"
+            description="延伸學習靈修的入門指引、心態準備與實踐步驟。"
+            to="/journey/quiet-time/new-to-you"
+          />
         </section>
 
         <section className="mt-8">
@@ -517,7 +452,12 @@ export function QuietTimeScreen() {
       </main>
 
       {showAppendix ? (
-        <div className="fixed inset-0 z-50 bg-black/45 px-4 py-6 backdrop-blur-sm">
+        <div
+          className="fixed inset-0 z-[100] bg-black/45 px-4 py-6 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label="聖經書卷目錄與縮寫"
+        >
           <div className="mx-auto flex max-h-full w-full max-w-3xl flex-col overflow-hidden rounded-[2rem] bg-surface shadow-[0_28px_80px_rgba(20,25,18,0.32)] border border-outline-variant/60">
             <div className="flex items-start justify-between gap-4 border-b border-outline-variant/50 bg-surface-container-lowest p-5">
               <div>
@@ -538,16 +478,10 @@ export function QuietTimeScreen() {
               </button>
             </div>
             <div className="overflow-y-auto p-5 bg-surface-container-lowest/30">
-              <div className="grid gap-6">
-                <BookTable
-                  title="舊約聖經書卷 (共39)"
-                  rows={oldTestamentRows}
-                />
-                <BookTable
-                  title="新約聖經書卷 (共27)"
-                  rows={newTestamentRows}
-                />
-              </div>
+              <BibleBooksExplorer
+                oldTestament={oldTestamentRows}
+                newTestament={newTestamentRows}
+              />
             </div>
           </div>
         </div>

@@ -2,6 +2,7 @@ import { Icon } from '../components/Icon';
 import { JourneyPager } from '../components/JourneyPager';
 import { PageHeader } from '../components/PageHeader';
 import { ScriptureCard } from '../components/ScriptureCard';
+import { GospelBridgeExplorer } from '../components/interactive/GospelBridgeExplorer';
 import { useAppContent } from '../context/ContentContext';
 import { assetPath } from '../utils/assets';
 
@@ -93,6 +94,10 @@ export function BridgeScreen() {
               className="mt-6"
             />
           </div>
+        </section>
+
+        <section className="mt-8">
+          <GospelBridgeExplorer />
         </section>
 
         <section className="relative mt-10 overflow-hidden rounded-[2.4rem] bg-primary p-8 text-white shadow-[0_28px_72px_rgba(40,53,28,0.22)]">

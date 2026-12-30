@@ -1,14 +1,14 @@
-import React, { useEffect, useState } from 'react';
-import { Icon } from '../components/Icon';
+import React from 'react';
 import { JourneyPager } from '../components/JourneyPager';
 import { PageHeader } from '../components/PageHeader';
-
-interface Scripture {
-  book: string;
-  reference: string;
-  chinese: string;
-  english?: string;
-}
+import { SavedAnswer } from '../components/SavedAnswer';
+import { InfographicEmbedCard } from '../components/interactive/InfographicEmbedCard';
+import {
+  LessonHeroBanner,
+  QuestionCard,
+  ScriptureToggle,
+  type LessonScripture,
+} from '../components/lesson/LessonPrimitives';
 
 const lifeGoalScriptures = {
   john1010: {
@@ -47,132 +47,7 @@ const lifeGoalScriptures = {
     chinese: '有了我的命令又遵守的，這人就是愛我的；愛我的必蒙我父愛他，我也要愛他，並且要向他顯現。',
     english: 'They who have my commandments and keep them are those who love me; and those who love me will be loved by my Father, and I will love them and reveal myself to them.',
   },
-} satisfies Record<string, Scripture>;
-
-interface SavedAnswerProps {
-  storageKey: string;
-  placeholder?: string;
-  rows?: number;
-}
-
-const SavedAnswer: React.FC<SavedAnswerProps> = ({
-  storageKey,
-  placeholder = '在這裡輸入你的答案...',
-  rows = 4,
-}) => {
-  const [answer, setAnswer] = useState('');
-  const storageName = `ifu:${storageKey}`;
-  const textareaRef = React.useRef<HTMLTextAreaElement>(null);
-
-  useEffect(() => {
-    setAnswer(window.localStorage.getItem(storageName) ?? '');
-
-    const handleUpdate = () => {
-      setAnswer(window.localStorage.getItem(storageName) ?? '');
-    };
-    window.addEventListener('ifu-answers-updated', handleUpdate);
-    return () => window.removeEventListener('ifu-answers-updated', handleUpdate);
-  }, [storageName]);
-
-  useEffect(() => {
-    const textarea = textareaRef.current;
-    if (textarea) {
-      textarea.style.height = 'auto';
-      textarea.style.height = `${textarea.scrollHeight}px`;
-    }
-  }, [answer]);
-
-  const handleChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const nextAnswer = event.target.value;
-    setAnswer(nextAnswer);
-    window.localStorage.setItem(storageName, nextAnswer);
-  };
-
-  return (
-    <label className="mt-4 block">
-      <span className="sr-only">你的答案</span>
-      <textarea
-        ref={textareaRef}
-        value={answer}
-        onChange={handleChange}
-        rows={rows}
-        className="min-h-24 w-full resize-none overflow-y-hidden rounded-2xl border border-outline-variant bg-surface-container-low/55 p-4 text-base leading-7 text-on-surface outline-none transition focus:border-secondary focus:bg-white focus:ring-4 focus:ring-secondary/10"
-        placeholder={placeholder}
-      />
-      <span className="mt-1 block text-right text-[10px] font-bold tracking-[0.12em] text-on-surface-variant/55">
-        已自動儲存
-      </span>
-    </label>
-  );
-};
-
-interface ScriptureToggleProps {
-  scripture: Scripture;
-}
-
-const ScriptureToggle: React.FC<ScriptureToggleProps> = ({ scripture }) => {
-  const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <div className="rounded-2xl border border-outline-variant/60 bg-surface-container-lowest shadow-sm">
-      <button
-        type="button"
-        onClick={() => setIsOpen((curr) => !curr)}
-        className="flex w-full items-center justify-between gap-4 p-4 text-left text-primary"
-      >
-        <span>
-          <span className="block font-body text-[10px] font-extrabold tracking-[0.2em] text-secondary">
-            {scripture.book}
-          </span>
-          <span className="mt-1 block font-headline text-[1.1rem] leading-tight font-bold">
-            {scripture.reference}
-          </span>
-        </span>
-        <Icon
-          name={isOpen ? 'expand_less' : 'expand_more'}
-          className="shrink-0 text-[24px] text-secondary"
-        />
-      </button>
-      {isOpen && (
-        <div className="border-t border-outline-variant/50 px-4 pb-5 pt-4">
-          <p className="font-headline text-[1.05rem] leading-8 text-primary">
-            {scripture.chinese}
-          </p>
-          {scripture.english && (
-            <p className="mt-2 text-xs leading-5 text-on-surface-variant font-body">
-              {scripture.english}
-            </p>
-          )}
-        </div>
-      )}
-    </div>
-  );
-};
-
-interface QuestionCardProps {
-  number: string;
-  title: string;
-  children: React.ReactNode;
-}
-
-const QuestionCard: React.FC<QuestionCardProps> = ({ number, title, children }) => {
-  return (
-    <article className="rounded-[2rem] bg-surface-container-lowest p-6 shadow-[0_18px_42px_rgba(40,53,28,0.08)]">
-      <div className="flex items-center gap-3 text-secondary">
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary-fixed font-body text-sm font-extrabold text-on-secondary-fixed">
-          {number}
-        </span>
-        <p className="font-body text-[10px] font-extrabold tracking-[0.2em]">
-          問題 {number}
-        </p>
-      </div>
-      <h3 className="mt-4 font-headline text-[1.35rem] leading-snug font-bold text-primary">
-        {title}
-      </h3>
-      <div className="mt-5 space-y-4">{children}</div>
-    </article>
-  );
-};
+} satisfies Record<string, LessonScripture>;
 
 export const LifeGoalScreen: React.FC = () => {
   return (
@@ -180,21 +55,13 @@ export const LifeGoalScreen: React.FC = () => {
       <PageHeader title="人生目的" backTo="/journey" />
       <main className="px-6 pb-36 pt-8">
         {/* Course Banner */}
-        <section className="relative overflow-hidden rounded-[2.35rem] bg-primary p-8 text-white shadow-[0_28px_72px_rgba(40,53,28,0.22)]">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(255,223,160,0.18),_transparent_32%),linear-gradient(135deg,_rgba(255,255,255,0.05),_transparent_55%)]" />
-          <div className="relative">
-            <div className="mb-7 inline-flex rounded-full bg-secondary-fixed px-4 py-1.5 text-[11px] font-extrabold tracking-[0.2em] text-on-secondary-fixed">
-              新生命栽培 : (11)
-            </div>
-            <h2 className="font-headline text-[2.4rem] leading-tight">
-              人生目的
-            </h2>
-            <p className="mt-2 font-medium text-secondary-fixed font-body">Life Goal</p>
-            <p className="mt-5 text-[1.08rem] leading-8 text-on-primary-container">
-              主耶穌答應跟隨祂的人，能得豐盛的生命（約 10:10）。這是我們人生的正確方向。聖經教導我們該怎樣過這一生，為神的獨特呼召而活。
-            </p>
-          </div>
-        </section>
+        <LessonHeroBanner
+          badge="新生命栽培 : (11)"
+          title="人生目的"
+          subtitle="Life Goal"
+          description="主耶穌答應跟隨祂的人，能得豐盛的生命（約 10:10）。這是我們人生的正確方向。聖經教導我們該怎樣過這一生，為神的獨特呼召而活。"
+          stepId="life-goal"
+        />
 
         {/* Lesson Body */}
         <section className="mt-8 grid gap-6">
@@ -250,6 +117,12 @@ export const LifeGoalScreen: React.FC = () => {
               placeholder="結合「脫去舊人、穿上新人」以及「遵守命令以表達愛祂」，談談什麼是尋求神的義..."
             />
           </QuestionCard>
+
+          <InfographicEmbedCard
+            src="life_goal.html"
+            badge="互動圖解"
+            title="人生目的：誰坐在你人生的寶座作主？"
+          />
 
           {/* Question 5 */}
           <QuestionCard

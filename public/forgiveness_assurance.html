@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>赦罪的確據：互動圖解 | Assurance of Forgiveness</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #121810; --panel: rgba(24, 33, 21, 0.92); --border: rgba(234, 179, 72, 0.25);
+      --gold: #eab348; --gold-soft: #f5d896; --parchment: #f6f2e9; --muted: #b8b8a8;
+      --sage: #52b788; --rose: #e05a6d; --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #121810; color: var(--parchment);
+      font-family: 'Outfit', 'Noto Sans TC', sans-serif;
+      user-select: none; -webkit-font-smoothing: antialiased;
+    }
+    .shell { display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; }
+    header {
+      flex-shrink: 0; padding: 8px 14px; z-index: 30;
+      background: rgba(15, 20, 12, 0.92); border-bottom: 1px solid rgba(234, 179, 72, 0.18);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .tab-group {
+      display: inline-flex; padding: 3px; border-radius: 999px;
+      background: rgba(10, 14, 8, 0.72); border: 1px solid rgba(234, 179, 72, 0.22); gap: 3px;
+    }
+    .tab-btn {
+      border: 0; cursor: pointer; border-radius: 999px; padding: 5px 12px;
+      font-size: 11px; font-weight: 800; font-family: inherit; color: var(--muted); background: transparent;
+    }
+    .tab-btn.active-s1 { background: rgba(206, 78, 96, 0.9); color: #fff8f4; }
+    .tab-btn.active-s2 { background: linear-gradient(135deg, #d89b2c, #f3cf78); color: #1a1f13; }
+    .hdr-actions { display: inline-flex; gap: 6px; }
+    .chip {
+      border: 1px solid var(--border); background: rgba(24, 33, 21, 0.9); color: var(--parchment);
+      border-radius: 9px; padding: 4px 9px; font-size: 10.5px; font-weight: 700; font-family: inherit; cursor: pointer;
+    }
+    .strip {
+      flex-shrink: 0; padding: 5px 12px; text-align: center;
+      background: rgba(18, 24, 16, 0.82); border-bottom: 1px solid rgba(234, 179, 72, 0.14);
+    }
+    .strip p { font-family: 'Noto Serif TC', serif; font-size: clamp(10px, 2.2vw, 12.5px); font-weight: 700; color: var(--gold-soft); }
+
+    .stage-wrap {
+      position: relative; flex: 1; min-height: 0; width: 100%;
+      container-type: size; display: grid; place-items: center; overflow: hidden; background: #121810;
+    }
+    .art-stage {
+      position: relative; aspect-ratio: 4 / 3;
+      width: min(100cqw, calc(100cqh * 4 / 3)); height: min(100cqh, calc(100cqw * 3 / 4));
+      overflow: hidden; cursor: pointer;
+    }
+    /* Single unified panoramic camera rig! Zoomed into bottom-left on Pic 1, zooms out on Pic 2 */
+    .camera-rig {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      transform-origin: 6% 88%;
+      transform: scale(1.78);
+      transition: transform 0.85s var(--ease-out);
+    }
+    .art-stage.is-pic2 .camera-rig {
+      transform: scale(1);
+    }
+    .art-stage.is-fallen.is-pic1 .camera-rig {
+      animation: stumbleDrop 0.55s var(--ease-out);
+    }
+    @keyframes stumbleDrop {
+      0% { transform: scale(1.78) translateY(0px); }
+      35% { transform: scale(1.78) translateY(14px) rotate(-1.6deg); }
+      70% { transform: scale(1.78) translateY(5px) rotate(0.6deg); }
+      100% { transform: scale(1.78) translateY(0px); }
+    }
+
+    .base-art {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: filter 0.6s ease;
+    }
+    .art-stage.is-forgiven .base-art { filter: brightness(1.07) saturate(1.1); }
+    .art-stage.is-fallen:not(.is-forgiven) .base-art { filter: brightness(0.84) saturate(0.76); }
+    .vignette { position: absolute; inset: 0; pointer-events: none; z-index: 5; box-shadow: inset 0 0 38px 10px rgba(18, 24, 16, 0.72); }
+
+    svg.overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 12; }
+    .rope-overlay {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      pointer-events: none; z-index: 11;
+      opacity: 0;
+      transform: scale(1.025);
+      transform-origin: 22% 64%;
+      transition: opacity 0.55s var(--ease-out), transform 0.65s var(--ease-out), filter 0.45s ease;
+    }
+    .rope-overlay.is-bound {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .art-stage.is-forgiven .rope-overlay {
+      opacity: 0;
+      transform: scale(1.06);
+      filter: brightness(1.6) blur(2px);
+    }
+    @keyframes archFlow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -52; } }
+    @keyframes sparkRise { 0% { transform: translateY(0) scale(1); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(-95px) scale(0.35); opacity: 0; } }
+    .spark { opacity: 0; transform-box: fill-box; transform-origin: center; }
+    @media (prefers-reduced-motion: no-preference) {
+      .art-stage.motion-on.is-forgiven .arch-anim { animation: archFlow 2s linear infinite; }
+      .art-stage.motion-on.is-forgiven .spark { animation: sparkRise 2.2s ease-out infinite; }
+    }
+
+    /* Pic 1 progressive text cards positioned cleanly beside commuter inside the ZOOMED rig */
+    .p1-cards {
+      position: absolute; left: 29%; top: 53%; width: 23%; z-index: 20;
+      display: flex; flex-direction: column; gap: 5px; pointer-events: none;
+    }
+    .art-stage.is-pic2 .p1-cards { opacity: 0; transition: opacity 0.3s ease; }
+    .sin-grp {
+      background: rgba(18, 24, 16, 0.9); border-left: 2.5px solid var(--rose);
+      border-radius: 6px; padding: 4px 6px;
+      font-size: clamp(5.5px, 0.85cqw, 7.8px); line-height: 1.35; color: var(--parchment);
+      opacity: 0; transform: translateX(-6px);
+      transition: opacity 0.45s ease, transform 0.45s var(--ease-out);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    }
+    .sin-grp.gold-grp { border-left-color: var(--gold); }
+    .sin-grp.is-shown { opacity: 1; transform: translateX(0); }
+    .sin-grp .tag { display: inline-block; font-weight: 900; font-size: 0.85em; color: #ffcfd6; margin-bottom: 1px; }
+    .sin-grp.gold-grp .tag { color: #fce8b2; }
+
+    /* Pic 2 outer pins */
+    .p2-pins { position: absolute; inset: 0; z-index: 22; pointer-events: none; opacity: 0; transition: opacity 0.55s ease 0.3s; }
+    .art-stage.is-pic2 .p2-pins { opacity: 1; }
+    .pin {
+      position: absolute; transform: translate(-50%, -50%);
+      padding: 3px 10px; border-radius: 999px; white-space: nowrap;
+      font-family: 'Noto Serif TC', serif; font-size: clamp(9px, 1.45cqw, 12.5px); font-weight: 900;
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.5); border: 1px solid;
+    }
+    .pin-rose { background: rgba(50, 19, 25, 0.94); border-color: rgba(224, 90, 109, 0.82); color: #ffd4da; }
+    .pin-sage { background: rgba(16, 40, 27, 0.94); border-color: rgba(82, 183, 136, 0.88); color: #ccf5df; }
+    .pin-gold { background: rgba(45, 33, 11, 0.94); border-color: rgba(234, 179, 72, 0.92); color: #fce8b2; }
+
+    .fallen-banner {
+      position: absolute; left: 22%; top: 44%; transform: translate(-50%, -50%);
+      background: rgba(62, 19, 26, 0.94); border: 1px solid rgba(224, 90, 109, 0.9);
+      color: #ffd8de; font-size: clamp(5.8px, 0.9cqw, 8px); font-weight: 900;
+      padding: 2px 6px; border-radius: 999px; white-space: nowrap;
+      opacity: 0; transition: opacity 0.35s ease;
+    }
+    .art-stage.is-pic1.is-fallen:not(.is-forgiven) .fallen-banner { opacity: 1; }
+
+    footer {
+      flex-shrink: 0; z-index: 30; background: rgba(13, 18, 11, 0.96);
+      border-top: 1px solid rgba(234, 179, 72, 0.2); padding: 9px 12px;
+    }
+    .controls-inner { max-width: 740px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+    .hidden { display: none !important; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cta-btn {
+      flex: 1 1 210px; border: 0; cursor: pointer; border-radius: 10px;
+      padding: 9px 14px; font-size: 11.5px; font-weight: 900; font-family: inherit;
+      background: linear-gradient(135deg, #d89b2c, #f4d27d); color: #181d11;
+    }
+    .cta-btn.is-rose { background: linear-gradient(135deg, #c24b5f, #e27082); color: #fff8f9; }
+    .cta-btn.is-forgiven { background: linear-gradient(135deg, #3c9b6f, #6dd3a2); color: #0e1d15; }
+    .info-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 6px 11px;
+      font-size: 10.5px; line-height: 1.42; color: var(--parchment);
+    }
+    .verse { color: var(--gold-soft); font-size: 9.5px; font-weight: 700; margin-top: 2px; }
+    .footnote {
+      font-size: 9.5px; line-height: 1.38; color: #edd7a1;
+      background: rgba(58, 42, 16, 0.42); border: 1px solid rgba(234, 179, 72, 0.28);
+      border-radius: 8px; padding: 4px 8px; text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="tab-group" role="tablist">
+        <button id="tab-s1" role="tab" aria-selected="true" class="tab-btn active-s1" type="button">圖解 1：認識罪</button>
+        <button id="tab-s2" role="tab" aria-selected="false" class="tab-btn" type="button">圖解 2：十架赦免</button>
+      </div>
+      <div class="hdr-actions">
+        <button id="btn-lang" class="chip" type="button">EN</button>
+        <button id="btn-motion" class="chip" type="button">暫停動態</button>
+      </div>
+    </header>
+
+    <div class="strip">
+      <p id="strip-text">罪 = 違背神的吩咐、達不到神的標準（∴ 以聖經為準則）</p>
+    </div>
+
+    <div class="stage-wrap">
+      <div id="art-stage" class="art-stage is-pic1 motion-on" title="點擊推進步驟">
+        <div class="camera-rig">
+          <img
+            src="./assets/infographic-ch4-forgiveness.jpg"
+            alt="現代上班族走在城市暮色街道左下角，拉遠可見中央發光十字架與右側金色山丘天空。"
+            class="base-art"
+          />
+
+          <!-- Transparent-Background Realistic Braided Hemp Rope Overlays -->
+          <img
+            id="upper-ropes"
+            src="./assets/ch4-rope-upper.png"
+            alt=""
+            aria-hidden="true"
+            class="rope-overlay"
+          />
+          <img
+            id="lower-ropes"
+            src="./assets/ch4-rope-lower.png"
+            alt=""
+            aria-hidden="true"
+            class="rope-overlay"
+          />
+
+          <!-- Dynamic SVG Reconciliation Arch & Forgiveness Sparks -->
+          <svg class="overlay" viewBox="0 0 1200 900" aria-hidden="true">
+            <defs>
+              <marker id="arrGold" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+                <polygon points="0 0, 8 3.5, 0 7" fill="#f5d896" />
+              </marker>
+            </defs>
+
+            <!-- PIC 2 Reconciliation Arch over the Cross -->
+            <path id="grace-arch" class="arch-anim" d="M 265 445 Q 608 110 985 330" fill="none" stroke="#f5d896" stroke-width="5.5" stroke-dasharray="14 12" stroke-linecap="round" marker-end="url(#arrGold)" opacity="0" />
+
+            <!-- Forgiveness sparks when ropes burst -->
+            <g>
+              <circle class="spark" cx="258" cy="545" r="5" fill="#ffe6a3" style="animation-delay:0s;" />
+              <circle class="spark" cx="290" cy="635" r="4" fill="#eab348" style="animation-delay:0.4s;" />
+              <circle class="spark" cx="615" cy="360" r="5.5" fill="#fff0c4" style="animation-delay:0.8s;" />
+              <circle class="spark" cx="440" cy="280" r="4" fill="#ffe8aa" style="animation-delay:1.3s;" />
+            </g>
+          </svg>
+
+          <div id="fallen-banner" class="fallen-banner">被罪捆綁 · 無力站立</div>
+
+          <!-- Pic 1 Progressive Callouts right next to zoomed commuter -->
+          <div class="p1-cards">
+            <div class="sin-grp" id="grp-1">
+              <span class="tag" id="grp1-tag">大多數是犯罪</span><br />
+              <span id="grp1-lines">1. 犯法的事（偷竊、殺人）<br />2. 違背良心（貪心、憎恨 · 羅 2:15）</span>
+            </div>
+            <div class="sin-grp gold-grp" id="grp-2">
+              <span class="tag" id="grp2-tag">信主後對罪更敏感</span><br />
+              <span id="grp2-lines">3. 違背聖經吩咐（約壹 3:4-5）<br />4. 心裏不平安，察覺有罪</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="vignette"></div>
+
+        <!-- Pic 2 Zoomed-out labels -->
+        <div class="p2-pins">
+          <div id="pin-man" class="pin pin-rose" style="left:21%;top:43%;">被罪捆綁 · 遠離神</div>
+          <div id="pin-cross" class="pin pin-gold" style="left:51%;top:22%;">耶穌基督 · 恩</div>
+          <div id="pin-god" class="pin pin-sage" style="left:84%;top:32%;">聖潔的神</div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <!-- Pic 1: Single crisp progressive button (NO duplicate 4 buttons!) -->
+      <div id="controls-s1" class="controls-inner">
+        <div class="cta-row">
+          <button type="button" id="btn-step" class="cta-btn is-rose">點擊查看 (1/2)：雙手被罪捆綁</button>
+          <button type="button" id="btn-reset-p1" class="chip">重設</button>
+        </div>
+        <div class="info-card">
+          <p id="p1-desc">這位走在城市街頭的上班族起初看似自由。點擊上方按鈕（或直接點擊畫面），一步步看見「罪」如何捆綁人！</p>
+          <p class="verse" id="s1-verse">約壹 1:8-10：「我們若認自己的罪，神是信實的、是公義的，必要赦免我們的罪，洗淨我們一切的不義。」</p>
+        </div>
+      </div>
+
+      <!-- Pic 2: Forgiveness CTA + Pastoral Footnote -->
+      <div id="controls-s2" class="controls-inner hidden">
+        <div class="cta-row">
+          <button type="button" id="btn-forgive" class="cta-btn">你 · 信 (+悔改)：向神認罪、求神赦免</button>
+          <button type="button" id="btn-replay" class="chip">重播</button>
+        </div>
+        <div class="info-card" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;">
+          <span id="s2-status" style="flex:1 1 240px;">圖解 1 其實只是這幅大圖的左下角！點擊上方按鈕，讓所有捆綁的繩索完全消失，與神復和！</span>
+          <span style="color:var(--sage);font-weight:800;font-size:10px;">約壹 1:9 · 弗 2:8-9</span>
+        </div>
+        <p class="footnote" id="s2-footnote">註：神沒有除去你因犯罪而帶來的其他後果，如法律上的責任和與人關係所受的影響。</p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const TEXT = {
+      zh: {
+        lang: 'EN', pause: '暫停動態', play: '播放動態', reset: '重設', replay: '重播',
+        tab1: '圖解 1：認識罪', tab2: '圖解 2：十架赦免',
+        strip1: '罪 = 違背神的吩咐、達不到神的標準（∴ 以聖經為準則）',
+        strip2: '犯罪使你遠離聖潔的神，但耶穌基督的恩典使你與神完全復和',
+        grp1Tag: '大多數是犯罪', grp1Lines: '1. 犯法的事（偷竊、殺人）<br />2. 違背良心（貪心、憎恨 · 羅 2:15）',
+        grp2Tag: '信主後對罪更敏感', grp2Lines: '3. 違背聖經吩咐（約壹 3:4-5）<br />4. 心裏不平安，察覺有罪',
+        fallen: '被罪捆綁 · 無力站立',
+        stepBtns: ['點擊查看 (1/2)：雙手被罪捆綁', '點擊查看 (2/2)：雙腳捆綁跌倒', '拉遠看見圖解 2：十架赦免 →'],
+        stepDescs: [
+          '這位走在城市街頭的上班族起初看似自由。點擊上方按鈕（或直接點擊畫面），一步步看見「罪」如何捆綁人！',
+          '違背法律與良心（羅 2:15），就像繩索捆綁了雙手，讓人失去行善與自由的能力。再點一次看看接下來會發生什麼！',
+          '信主後對罪更敏感：違背聖經吩咐與心裏不平安，更讓人看見雙腳也被捆綁、跌倒無力站立！點擊「拉遠看見圖解 2」尋找拯救！',
+        ],
+        s1Verse: '約壹 1:8-10：「我們若認自己的罪，神是信實的、是公義的，必要赦免我們的罪，洗淨我們一切的不義。」',
+        manBound: '被罪捆綁 · 遠離神', manFree: '與神復和', cross: '耶穌基督 · 恩', god: '聖潔的神',
+        forgiveBtn: '你 · 信 (+悔改)：向神認罪、求神赦免', forgivenBtn: '捆綁全部消失 · 與神復和 ✓',
+        s2Idle: '圖解 1 其實只是這幅大圖的左下角！點擊上方按鈕，讓所有捆綁的繩索完全消失，與神復和！',
+        s2Done: '神完全赦免你的罪，一切捆綁都已除去，使你與祂的關係回復正常！',
+        footnote: '註：神沒有除去你因犯罪而帶來的其他後果，如法律上的責任和與人關係所受的影響。',
+      },
+      en: {
+        lang: '中文', pause: 'Pause', play: 'Play', reset: 'Reset', replay: 'Replay',
+        tab1: 'Fig 1: What Is Sin', tab2: 'Fig 2: Zoom Out to Cross',
+        strip1: 'Sin = disobeying God’s commands & falling short of His standard (Scripture)',
+        strip2: 'Sin separates us from a holy God, yet Christ’s grace fully restores us',
+        grp1Tag: 'Commonly known', grp1Lines: '1. Breaking laws (theft, murder)<br />2. Against conscience (Rom 2:15)',
+        grp2Tag: 'Believer sensitivity', grp2Lines: '3. Violating Scripture (1 Jn 3:4-5)<br />4. Loss of inner peace',
+        fallen: 'Bound & unable to stand',
+        stepBtns: ['Click (1/2): Upper ropes bind hands', 'Click (2/2): Legs bound & fall', 'Zoom Out to Fig 2: Cross Grace →'],
+        stepDescs: [
+          'A modern commuter looks free at first. Click above (or tap the image) to reveal how sin gradually binds us.',
+          'Breaking law and conscience (Rom 2:15) ties our hands. Click once more to see deeper conviction.',
+          'After faith, violating Scripture and inner unrest expose how sin binds our legs until we fall. Zoom out to see the Cross!',
+        ],
+        s1Verse: '1 John 1:9: "If we confess our sins, he is faithful and just to forgive and cleanse us."',
+        manBound: 'Bound · Separated', manFree: 'Restored to God', cross: 'Jesus Christ · Grace', god: 'Holy God',
+        forgiveBtn: 'You · Faith (+Repent): Confess & Ask Forgiveness', forgivenBtn: 'All Ropes Gone · Restored ✓',
+        s2Idle: 'Fig 1 is actually the bottom-left corner of this full picture! Tap above to watch every rope disappear.',
+        s2Done: 'God completely forgives your sin, breaks every cord, and restores your fellowship with Him!',
+        footnote: 'Note: God does not remove earthly consequences of sin, such as legal duties or relational impact.',
+      },
+    };
+
+    let lang = 'zh';
+    let sceneMode = 1; // 1 (zoomed bottom-left) | 2 (zoomed out panorama)
+    let p1Step = 0;    // 0 (unbound) | 1 (upper ropes) | 2 (lower ropes + fall)
+    let forgiven = false;
+    let motionOn = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    function render() {
+      const d = TEXT[lang];
+      const stage = document.getElementById('art-stage');
+      stage.classList.toggle('is-pic1', sceneMode === 1);
+      stage.classList.toggle('is-pic2', sceneMode === 2);
+      stage.classList.toggle('is-fallen', p1Step >= 2 && !forgiven);
+      stage.classList.toggle('is-forgiven', forgiven);
+      stage.classList.toggle('motion-on', motionOn);
+
+      document.getElementById('tab-s1').textContent = d.tab1;
+      document.getElementById('tab-s2').textContent = d.tab2;
+      document.getElementById('tab-s1').className = sceneMode === 1 ? 'tab-btn active-s1' : 'tab-btn';
+      document.getElementById('tab-s2').className = sceneMode === 2 ? 'tab-btn active-s2' : 'tab-btn';
+      document.getElementById('btn-lang').textContent = d.lang;
+      document.getElementById('btn-motion').textContent = motionOn ? d.pause : d.play;
+      document.getElementById('btn-reset-p1').textContent = d.reset;
+      document.getElementById('btn-replay').textContent = d.replay;
+      document.getElementById('strip-text').textContent = sceneMode === 1 ? d.strip1 : d.strip2;
+
+      document.getElementById('controls-s1').classList.toggle('hidden', sceneMode !== 1);
+      document.getElementById('controls-s2').classList.toggle('hidden', sceneMode !== 2);
+
+      document.getElementById('grp1-tag').textContent = d.grp1Tag;
+      document.getElementById('grp1-lines').innerHTML = d.grp1Lines;
+      document.getElementById('grp2-tag').textContent = d.grp2Tag;
+      document.getElementById('grp2-lines').innerHTML = d.grp2Lines;
+      document.getElementById('grp-1').classList.toggle('is-shown', p1Step >= 1);
+      document.getElementById('grp-2').classList.toggle('is-shown', p1Step >= 2);
+      document.getElementById('fallen-banner').textContent = d.fallen;
+
+      // Transparent braided hemp rope PNG overlays stay bound across Pic 1 -> Pic 2 zoom out, and vanish completely when forgiven!
+      const showUpper = !forgiven && (p1Step >= 1 || sceneMode === 2);
+      const showLower = !forgiven && (p1Step >= 2 || sceneMode === 2);
+      document.getElementById('upper-ropes').classList.toggle('is-bound', showUpper);
+      document.getElementById('lower-ropes').classList.toggle('is-bound', showLower);
+
+      document.getElementById('btn-step').textContent = d.stepBtns[p1Step];
+      document.getElementById('p1-desc').textContent = d.stepDescs[p1Step];
+      document.getElementById('s1-verse').textContent = d.s1Verse;
+
+      const pinMan = document.getElementById('pin-man');
+      pinMan.textContent = forgiven ? d.manFree : d.manBound;
+      pinMan.className = forgiven ? 'pin pin-sage' : 'pin pin-rose';
+      document.getElementById('pin-cross').textContent = d.cross;
+      document.getElementById('pin-god').textContent = d.god;
+
+      document.getElementById('grace-arch').setAttribute('opacity', forgiven ? '0.96' : (sceneMode === 2 ? '0.28' : '0'));
+      const fBtn = document.getElementById('btn-forgive');
+      fBtn.textContent = forgiven ? d.forgivenBtn : d.forgiveBtn;
+      fBtn.classList.toggle('is-forgiven', forgiven);
+      document.getElementById('s2-status').textContent = forgiven ? d.s2Done : d.s2Idle;
+      document.getElementById('s2-footnote').textContent = d.footnote;
+    }
+
+    function advancePic1() {
+      if (sceneMode !== 1) return;
+      if (p1Step < 2) { p1Step += 1; render(); }
+      else { sceneMode = 2; render(); }
+    }
+
+    document.getElementById('tab-s1').addEventListener('click', () => { sceneMode = 1; forgiven = false; render(); });
+    document.getElementById('tab-s2').addEventListener('click', () => { sceneMode = 2; render(); });
+    document.getElementById('btn-step').addEventListener('click', advancePic1);
+    document.getElementById('art-stage').addEventListener('click', advancePic1);
+    document.getElementById('btn-reset-p1').addEventListener('click', () => { p1Step = 0; forgiven = false; render(); });
+    document.getElementById('btn-forgive').addEventListener('click', () => { forgiven = true; render(); });
+    document.getElementById('btn-replay').addEventListener('click', () => { forgiven = false; p1Step = 2; render(); });
+    document.getElementById('btn-lang').addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; render(); });
+    document.getElementById('btn-motion').addEventListener('click', () => { motionOn = !motionOn; render(); });
+
+    render();
+  </script>
+</body>
+</html>

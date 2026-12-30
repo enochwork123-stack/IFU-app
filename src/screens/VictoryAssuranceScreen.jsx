@@ -1,10 +1,16 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { JourneyPager } from '../components/JourneyPager';
-import { NotionMarkdownArticle } from '../components/content/NotionMarkdownArticle';
+import { ExtensionStudyReader } from '../components/content/ExtensionStudyReader';
+import { InfographicEmbedCard } from '../components/interactive/InfographicEmbedCard';
 import { PageHeader } from '../components/PageHeader';
 import { SavedAnswer } from '../components/SavedAnswer';
+import {
+  ExtensionCard,
+  KeyVerseCard,
+  LessonHeroBanner,
+  QuestionCard,
+  ScriptureToggle,
+} from '../components/lesson/LessonPrimitives';
 import victoryExtensionAMarkdown from '../content/notion/victory-extension-a.md?raw';
 import victoryExtensionBMarkdown from '../content/notion/victory-extension-b.md?raw';
 
@@ -95,159 +101,31 @@ const reflectionPromptsB = [
   '為何耶穌的神性是基督在十字架上成就救贖的必要前提？',
   '基督的死如何滿足神的公義並確保給我們憐憫？',
   '耶穌的復活為何對我們的救贖及戰勝罪惡與死亡至關重要？',
-  '從這篇關於「赦罪的確據」的延伸學習中，你得到了什麼啟發？',
+  '從這篇關於「得勝的確據」的延伸學習中，你得到了什麼啟發？',
 ];
-
-function ScriptureToggle({ scripture }) {
-  const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <div className="rounded-[1.45rem] border border-outline-variant/60 bg-surface-container-lowest">
-      <button
-        type="button"
-        onClick={() => setIsOpen((current) => !current)}
-        className="flex w-full items-center justify-between gap-4 p-4 text-left text-primary"
-      >
-        <span>
-          <span className="block font-body text-[11px] font-extrabold tracking-[0.2em] text-secondary">
-            {scripture.book}
-          </span>
-          <span className="mt-1 block font-headline text-[1.15rem] leading-tight">
-            {scripture.reference}
-          </span>
-        </span>
-        <Icon
-          name={isOpen ? 'expand_less' : 'expand_more'}
-          className="shrink-0 text-[24px] text-secondary"
-        />
-      </button>
-      {isOpen ? (
-        <div className="border-t border-outline-variant/50 px-4 pb-5 pt-4">
-          <p className="font-headline text-[1.05rem] leading-8 text-primary">
-            {scripture.chinese}
-          </p>
-          {scripture.english ? (
-            <p className="mt-4 text-sm leading-7 text-on-surface-variant">
-              {scripture.english}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function QuestionCard({ number, title, children }) {
-  return (
-    <article className="rounded-[2rem] bg-surface-container-lowest p-6 shadow-[0_18px_42px_rgba(40,53,28,0.08)]">
-      <div className="flex items-center gap-3 text-secondary">
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary-fixed font-body text-sm font-extrabold text-on-secondary-fixed">
-          {number}
-        </span>
-        <p className="font-body text-[11px] font-extrabold tracking-[0.2em]">
-          問題 {number}
-        </p>
-      </div>
-      <h3 className="mt-5 font-headline text-[1.45rem] leading-tight text-primary">
-        {title}
-      </h3>
-      <div className="mt-5 space-y-4">{children}</div>
-    </article>
-  );
-}
-
-function ExtensionCard({ title, to }) {
-  return (
-    <section className="rounded-[2rem] bg-surface-container-low p-6 shadow-[0_18px_42px_rgba(40,53,28,0.08)]">
-      <div className="flex items-center gap-3 text-secondary">
-        <Icon name="extension" className="text-[22px]" />
-        <p className="font-body text-[11px] font-extrabold tracking-[0.2em]">
-          延伸學習
-        </p>
-      </div>
-      <h3 className="mt-4 font-headline text-[1.55rem] leading-tight text-primary">
-        {title}
-      </h3>
-      <Link
-        to={to}
-        className="mt-6 inline-flex items-center gap-3 rounded-full bg-secondary px-6 py-3 text-sm font-extrabold tracking-[0.12em] text-white shadow-[0_14px_34px_rgba(121,89,0,0.22)] transition-all hover:brightness-105 active:scale-95"
-      >
-        開始延伸學習
-        <Icon name="arrow_forward" className="text-[18px]" />
-      </Link>
-    </section>
-  );
-}
-
-function ReflectionPromptList({ prompts, storagePrefix }) {
-  return (
-    <section className="rounded-[2rem] bg-surface-container-low p-6 shadow-[0_18px_42px_rgba(40,53,28,0.08)]">
-      <div className="flex items-center gap-3 text-secondary">
-        <Icon name="psychology_alt" className="text-[22px]" />
-        <p className="font-body text-[11px] font-extrabold tracking-[0.2em]">
-          閱讀反思
-        </p>
-      </div>
-      <h2 className="mt-4 font-headline text-[1.65rem] leading-tight text-primary">
-        閱讀以下文章，並思考：
-      </h2>
-      <div className="mt-6 grid gap-5">
-        {prompts.map((prompt, index) => (
-          <article
-            key={prompt}
-            className="rounded-[1.55rem] bg-surface-container-lowest p-5"
-          >
-            <p className="text-[1.02rem] leading-8 text-on-surface">
-              {index + 1}. {prompt}
-            </p>
-            <SavedAnswer storageKey={`${storagePrefix}-${index + 1}`} />
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 export function VictoryAssuranceScreen() {
   return (
     <>
       <PageHeader title="得勝的確據" backTo="/journey" />
       <main className="px-6 pb-36 pt-8">
-        <section className="relative overflow-hidden rounded-[2.35rem] bg-primary p-8 text-white shadow-[0_28px_72px_rgba(40,53,28,0.22)]">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(255,223,160,0.18),_transparent_32%),linear-gradient(135deg,_rgba(255,255,255,0.05),_transparent_55%)]" />
-          <div className="relative">
-            <div className="mb-7 inline-flex rounded-full bg-secondary-fixed px-4 py-1.5 text-[11px] font-extrabold tracking-[0.2em] text-on-secondary-fixed">
-              新生命栽培 : (5)
-            </div>
-            <h2 className="font-headline text-[2.4rem] leading-tight">
-              得勝的確據
-            </h2>
-            <p className="mt-2 font-medium text-secondary-fixed font-body">Assurance of Victory</p>
-            <p className="mt-5 text-[1.08rem] leading-8 text-on-primary-container">
-              基督徒的生活是一場屬靈的爭戰。在面對試探與罪惡時，神應許必不叫我們受試探過於所能受的，並為我們開一條出路，使我們能站立得住。
-            </p>
-          </div>
-        </section>
+        <LessonHeroBanner
+          badge="新生命栽培 : (5)"
+          title="得勝的確據"
+          subtitle="Assurance of Victory"
+          description="基督徒的生活是一場屬靈的爭戰。在面對試探與罪惡時，神應許必不叫我們受試探過於所能受的，並為我們開一條出路，使我們能站立得住。"
+          stepId="victory-assurance"
+        />
 
 
         <section className="mt-8 grid gap-5">
-          <section className="rounded-[2rem] bg-primary p-6 text-white shadow-[0_26px_68px_rgba(40,53,28,0.22)]">
-            <div className="flex items-center gap-3 text-secondary-fixed">
-              <Icon name="shield" className="text-[22px]" />
-              <p className="font-body text-[11px] font-extrabold tracking-[0.2em]">
-                本課金句
-              </p>
-            </div>
-            <p className="mt-5 font-headline text-[1.15rem] leading-9">
-              {victoryScriptures.cor1013.chinese}
-            </p>
-            <p className="mt-4 text-sm leading-7 text-on-primary-container">
-              {victoryScriptures.cor1013.english}
-            </p>
-            <p className="mt-5 font-body text-[11px] font-extrabold tracking-[0.22em] text-secondary-fixed">
-              哥林多前書 1Cor 10:13
-            </p>
-          </section>
+          <KeyVerseCard
+            label="本課金句"
+            icon="shield"
+            reference="哥林多前書 1Cor 10:13"
+            chinese={victoryScriptures.cor1013.chinese}
+            english={victoryScriptures.cor1013.english}
+          />
 
           <QuestionCard
             number="1"
@@ -314,6 +192,12 @@ export function VictoryAssuranceScreen() {
             </div>
           </QuestionCard>
 
+          <InfographicEmbedCard
+            src="victory_assurance.html"
+            badge="互動圖解"
+            title="得勝的確據：誘惑、出路與得勝冠冕"
+          />
+
           <QuestionCard
             number="5"
             title="哪些引誘或罪惡經常纏擾你？試想想你可能的「出路」是什麼。"
@@ -322,10 +206,12 @@ export function VictoryAssuranceScreen() {
           </QuestionCard>
 
           <ExtensionCard
+            badge="延伸學習 (A)"
             title="《得勝的確據》延伸學習 (A) : 在試探中成長"
             to="/journey/victory-assurance/growing-through-temptation"
           />
           <ExtensionCard
+            badge="延伸學習 (B)"
             title="《得勝的確據》延伸學習 (B) : 戰勝試探"
             to="/journey/victory-assurance/overcoming-temptation"
           />
@@ -344,76 +230,40 @@ export function VictoryAssuranceScreen() {
 
 export function VictoryGrowingThroughTemptationScreen() {
   return (
-    <>
-      <PageHeader
-        title="在試探中成長"
-        backTo="/journey/victory-assurance"
-      />
-      <main className="px-6 pb-36 pt-8">
-        <section className="rounded-[2.35rem] bg-primary p-8 text-white shadow-[0_28px_72px_rgba(40,53,28,0.22)]">
-          <div className="mb-7 inline-flex rounded-full bg-secondary-fixed px-4 py-1.5 text-[11px] font-extrabold tracking-[0.2em] text-on-secondary-fixed">
-            《得勝的確據》延伸學習 (A)
-          </div>
-          <h1 className="font-headline text-[2.35rem] leading-tight">
-            在試探中成長
-          </h1>
-          <p className="mt-5 text-sm leading-7 text-on-primary-container">
-            改編自 Purpose Driven Life by Nick Warren。
-          </p>
-        </section>
-
-        <div className="mt-8 grid gap-6">
-          <ReflectionPromptList
-            prompts={reflectionPromptsA}
-            storagePrefix="victory-extension-a-reflection"
-          />
-          <NotionMarkdownArticle markdown={victoryExtensionAMarkdown} />
-        </div>
-
-        <section className="mt-8">
-          <JourneyPager
-            previous={{ to: '/journey/victory-assurance', label: '得勝的確據' }}
-          />
-        </section>
-      </main>
-    </>
+    <ExtensionStudyReader
+      pageTitle="在試探中成長"
+      backTo="/journey/victory-assurance"
+      backLabel="得勝的確據"
+      badge="《得勝的確據》延伸學習 (A)"
+      title="在試探中成長"
+      subtitle="改編自 Purpose Driven Life by Nick Warren。"
+      prompts={reflectionPromptsA}
+      storagePrefix="victory-extension-a-reflection"
+      markdown={victoryExtensionAMarkdown}
+      siblingLink={{
+        to: '/journey/victory-assurance/overcoming-temptation',
+        label: '延伸學習 (B)',
+      }}
+    />
   );
 }
 
 export function VictoryOvercomingTemptationScreen() {
   return (
-    <>
-      <PageHeader
-        title="戰勝試探"
-        backTo="/journey/victory-assurance"
-      />
-      <main className="px-6 pb-36 pt-8">
-        <section className="rounded-[2.35rem] bg-primary p-8 text-white shadow-[0_28px_72px_rgba(40,53,28,0.22)]">
-          <div className="mb-7 inline-flex rounded-full bg-secondary-fixed px-4 py-1.5 text-[11px] font-extrabold tracking-[0.2em] text-on-secondary-fixed">
-            《得勝的確據》延伸學習 (B)
-          </div>
-          <h1 className="font-headline text-[2.35rem] leading-tight">
-            戰勝試探
-          </h1>
-          <p className="mt-5 text-sm leading-7 text-on-primary-container">
-            依照匯入的 Notion Markdown 原文呈現。
-          </p>
-        </section>
-
-        <div className="mt-8 grid gap-6">
-          <ReflectionPromptList
-            prompts={reflectionPromptsB}
-            storagePrefix="victory-extension-b-reflection"
-          />
-          <NotionMarkdownArticle markdown={victoryExtensionBMarkdown} />
-        </div>
-
-        <section className="mt-8">
-          <JourneyPager
-            previous={{ to: '/journey/victory-assurance', label: '得勝的確據' }}
-          />
-        </section>
-      </main>
-    </>
+    <ExtensionStudyReader
+      pageTitle="戰勝試探"
+      backTo="/journey/victory-assurance"
+      backLabel="得勝的確據"
+      badge="《得勝的確據》延伸學習 (B)"
+      title="戰勝試探"
+      subtitle="改編自：“The Hope Jesus Offers” by Greg Ogden（從基督十字架與復活看勝過罪惡與死亡的根基）。"
+      prompts={reflectionPromptsB}
+      storagePrefix="victory-extension-b-reflection"
+      markdown={victoryExtensionBMarkdown}
+      siblingLink={{
+        to: '/journey/victory-assurance/growing-through-temptation',
+        label: '延伸學習 (A)',
+      }}
+    />
   );
 }

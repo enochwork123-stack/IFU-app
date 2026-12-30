@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>有效的祈禱：屬靈訊號 WiFi | Effective Prayer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #121810; --panel: rgba(24, 33, 21, 0.92); --border: rgba(234, 179, 72, 0.25);
+      --gold: #eab348; --gold-soft: #f5d896; --parchment: #f6f2e9; --muted: #b8b8a8;
+      --green: #22c55e; --amber: #f59e0b; --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #121810; color: var(--parchment);
+      font-family: 'Outfit', 'Noto Sans TC', sans-serif;
+      user-select: none; -webkit-font-smoothing: antialiased;
+    }
+    .shell { display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; }
+    header {
+      flex-shrink: 0; padding: 8px 14px; z-index: 30;
+      background: rgba(15, 20, 12, 0.92); border-bottom: 1px solid rgba(234, 179, 72, 0.18);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .hdr-copy h1 { font-family: 'Noto Serif TC', serif; font-size: clamp(12px, 2.4vw, 15px); font-weight: 900; }
+    .hdr-copy p { font-size: 10px; color: var(--gold-soft); }
+    .hdr-actions { display: inline-flex; gap: 6px; }
+    .chip { border: 1px solid var(--border); background: rgba(24, 33, 21, 0.9); color: var(--parchment); border-radius: 9px; padding: 4px 9px; font-size: 10.5px; font-weight: 700; font-family: inherit; cursor: pointer; }
+
+    .stage-wrap { position: relative; flex: 1; min-height: 0; width: 100%; container-type: size; display: grid; place-items: center; overflow: hidden; background: #121810; }
+    .art-stage { position: relative; aspect-ratio: 4 / 3; width: min(100cqw, calc(100cqh * 4 / 3)); height: min(100cqh, calc(100cqw * 3 / 4)); overflow: hidden; }
+    .base-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 0.45s ease; }
+    .art-stage.is-weak .base-art { filter: saturate(0.86) brightness(0.94); }
+    .art-stage.is-none .base-art { filter: saturate(0.62) brightness(0.82); }
+    .vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 40px 10px rgba(18, 24, 16, 0.65); }
+
+    svg.overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 12; }
+    @keyframes wifiWave {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+    @keyframes weakFlicker {
+      0%, 100% { opacity: 0.42; }
+      50% { opacity: 0.96; }
+    }
+    @keyframes noSigPulse {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 0.78; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .art-stage.motion-on.is-strong .w-arc { animation: wifiWave 1.6s ease-in-out infinite; }
+      .art-stage.motion-on.is-strong .w-arc-2 { animation-delay: 0.2s; }
+      .art-stage.motion-on.is-strong .w-arc-3 { animation-delay: 0.4s; }
+      .art-stage.motion-on.is-weak #w-1,
+      .art-stage.motion-on.is-weak #w-dot { animation: weakFlicker 1.4s ease-in-out infinite; }
+      .art-stage.motion-on.is-none #w-dot { animation: noSigPulse 1.8s ease-in-out infinite; }
+    }
+
+    .stage-ui { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+    .god-seal {
+      position: absolute; left: 41%; top: 13%; transform: translate(-50%, -50%);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .god-glyph {
+      width: clamp(42px, 8cqw, 68px); height: clamp(42px, 8cqw, 68px); border-radius: 999px;
+      background: radial-gradient(circle, rgba(255, 246, 212, 0.42), rgba(234, 179, 72, 0.16));
+      border: 1.5px solid rgba(245, 216, 150, 0.88); display: grid; place-items: center;
+      font-family: 'Noto Serif TC', serif; font-size: clamp(20px, 4cqw, 34px); font-weight: 900; color: #fff8e4;
+      box-shadow: 0 0 26px rgba(234, 179, 72, 0.48);
+    }
+    .signal-card {
+      position: absolute; left: 66%; top: 53%; transform: translate(-50%, -50%);
+      padding: 5px 13px; border-radius: 999px; white-space: nowrap;
+      font-size: clamp(8.5px, 1.45cqw, 12px); font-weight: 900;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); border: 1.5px solid;
+      transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    }
+    .sig-green { background: rgba(10, 38, 22, 0.94); border-color: #22c55e; color: #bbf7d0; }
+    .sig-amber { background: rgba(52, 34, 10, 0.94); border-color: #f59e0b; color: #fde68a; }
+    .sig-red   { background: rgba(46, 18, 22, 0.95); border-color: #ef4444; color: #fecaca; }
+
+    footer { flex-shrink: 0; z-index: 30; background: rgba(13, 18, 11, 0.96); border-top: 1px solid rgba(234, 179, 72, 0.2); padding: 9px 12px; }
+    .controls-inner { max-width: 740px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+    .presets-row { display: flex; gap: 6px; }
+    .preset-btn {
+      flex: 1; padding: 6px 8px; border-radius: 9px; cursor: pointer;
+      border: 1px solid rgba(246, 242, 233, 0.14); background: rgba(24, 33, 21, 0.88);
+      color: var(--muted); font-family: inherit; font-size: 10.5px; font-weight: 800;
+    }
+    .preset-btn.is-aligned { background: #22c55e; color: #052010; border-color: #86efac; }
+    .preset-btn.is-doubt { background: #f59e0b; color: #191d12; border-color: #fde047; }
+    .preset-btn.is-selfish { background: #ef4444; color: #fff5f5; border-color: #fca5a5; }
+    .cond-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    @media (max-width: 520px) { .cond-grid { grid-template-columns: 1fr; } }
+    .cond-btn {
+      text-align: left; padding: 5px 10px; border-radius: 9px; cursor: pointer;
+      border: 1px solid rgba(246, 242, 233, 0.14); background: rgba(24, 33, 21, 0.82);
+      color: var(--muted); font-family: inherit; font-size: 10.5px; font-weight: 700;
+    }
+    .cond-btn.good-on { background: rgba(16, 52, 30, 0.9); border-color: #22c55e; color: #bbf7d0; }
+    .cond-btn.bad-on  { background: rgba(58, 18, 22, 0.9); border-color: #ef4444; color: #fecaca; }
+    .status-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 6px 11px; font-size: 10.5px; line-height: 1.4; color: var(--parchment); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="hdr-copy">
+        <h1 id="hdr-title">有效的祈禱 · 與神的屬靈訊號</h1>
+        <p id="hdr-sub">合神心意 = 強訊號（綠）；心懷疑惑 = 弱訊號（黃）；自私妄求 = 無訊號（灰紅）</p>
+      </div>
+      <div class="hdr-actions">
+        <button id="btn-lang" class="chip" type="button">EN</button>
+        <button id="btn-motion" class="chip" type="button">暫停動態</button>
+      </div>
+    </header>
+
+    <div class="stage-wrap">
+      <div id="art-stage" class="art-stage is-strong motion-on">
+        <img
+          src="./assets/infographic-ch8-effective-prayer.jpg"
+          alt="現代青年坐在黃昏窗邊打開聖經低頭祈禱，窗外城市遠處雲層透出金色光輝。"
+          class="base-art"
+        />
+        <div class="vignette"></div>
+
+        <!-- Clean 3-State WiFi Signal: Strong / Weak / No Signal (no cross slash) -->
+        <svg class="overlay" viewBox="0 0 1200 900" aria-hidden="true">
+          <defs>
+            <filter id="glowGreen" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="6" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+            <filter id="glowAmber" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+            <filter id="glowRed" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+          </defs>
+
+          <!-- Soft Backdrop Halo -->
+          <circle id="wifi-halo" cx="792" cy="340" r="118" fill="#22c55e" opacity="0.16" />
+
+          <!-- Clean WiFi Icon centered at (792, 395) -->
+          <g id="wifi-icon" transform="translate(792 395)">
+            <circle id="w-dot" cx="0" cy="0" r="16" fill="#22c55e" filter="url(#glowGreen)" />
+            <path id="w-1" class="w-arc" d="M -38 -28 A 52 52 0 0 1 38 -28" fill="none" stroke="#22c55e" stroke-width="14" stroke-linecap="round" filter="url(#glowGreen)" />
+            <path id="w-2" class="w-arc w-arc-2" d="M -68 -58 A 94 94 0 0 1 68 -58" fill="none" stroke="#22c55e" stroke-width="14" stroke-linecap="round" filter="url(#glowGreen)" />
+            <path id="w-3" class="w-arc w-arc-3" d="M -98 -88 A 136 136 0 0 1 98 -88" fill="none" stroke="#22c55e" stroke-width="14" stroke-linecap="round" filter="url(#glowGreen)" />
+          </g>
+        </svg>
+
+        <div class="stage-ui">
+          <div class="god-seal">
+            <div class="god-glyph">神</div>
+          </div>
+          <div id="signal-badge" class="signal-card sig-green">強訊號（滿格）· 暢通（太 7:9-11）</div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="controls-inner">
+        <div class="presets-row">
+          <button type="button" id="pre-aligned" class="preset-btn is-aligned">合神心意（強訊號）</button>
+          <button type="button" id="pre-doubt" class="preset-btn">沒有信心（弱訊號）</button>
+          <button type="button" id="pre-selfish" class="preset-btn">自私妄求（無訊號）</button>
+        </div>
+        <div class="cond-grid">
+          <button type="button" id="cond-abide" class="cond-btn"></button>
+          <button type="button" id="cond-will" class="cond-btn"></button>
+          <button type="button" id="cond-doubt" class="cond-btn"></button>
+          <button type="button" id="cond-selfish" class="cond-btn"></button>
+        </div>
+        <div id="status-msg" class="status-card"></div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const TEXT = {
+      zh: {
+        lang: 'EN', pause: '暫停動態', play: '播放動態',
+        hdrTitle: '有效的祈禱 · 與神的屬靈訊號',
+        hdrSub: '合神心意 = 強訊號（綠）；心懷疑惑 = 弱訊號（黃）；自私妄求 = 無訊號（灰紅）',
+        sigStrong: '強訊號（滿格）· 暢通（太 7:9-11）',
+        sigWeak: '弱訊號（1格）· 接收不穩',
+        sigNone: '無訊號 · 未接通（太 7:9-11）',
+        preAligned: '合神心意（強訊號）', preDoubt: '沒有信心（弱訊號）', preSelfish: '自私妄求（無訊號）',
+        conds: {
+          abide:   '✓ 與神保持密切關係（約 15:7）',
+          will:    '✓ 按祂的心意而求（約壹 5:14）',
+          doubt:   '✗ 沒有信心・心裏疑惑（雅 1:6-7）',
+          selfish: '✗ 妄求・超乎需要（雅 4:2-3）',
+        },
+        msgStrong: '滿格強訊號！天父樂意垂聽，並照祂的旨意與慈愛賜下最有益的回應。',
+        msgWeak: '訊號微弱（僅剩 1 格）！疑惑像海浪翻騰（雅 1:6-7），或尚未完全對齊神的心意；重新信靠祂，訊號立刻恢復滿格。',
+        msgNone: '無訊號！就像好父親不會拿石頭給兒子（太 7:9-11），神因愛不會應允出於私慾的妄求（雅 4:2-3）。',
+      },
+      en: {
+        lang: '中文', pause: 'Pause', play: 'Play',
+        hdrTitle: 'Effective Prayer · Spiritual Signal',
+        hdrSub: 'Aligned = Strong (Green); Doubt = Weak (Amber); Selfish motive = No Signal',
+        sigStrong: 'Strong Signal (Full) · Clear (Matt 7:9-11)',
+        sigWeak: 'Weak Signal (1 bar) · Unstable',
+        sigNone: 'No Signal · Disconnected (Matt 7:9-11)',
+        preAligned: 'Aligned (Strong)', preDoubt: 'Doubting (Weak)', preSelfish: 'Selfish (No Signal)',
+        conds: {
+          abide:   '✓ Abide in Christ (John 15:7)',
+          will:    '✓ Ask His will (1 Jn 5:14)',
+          doubt:   '✗ Doubting (Jas 1:6-7)',
+          selfish: '✗ Selfish motive (Jas 4:2-3)',
+        },
+        msgStrong: 'Strong green signal! The Father hears and responds with what is truly good.',
+        msgWeak: 'Weak reception (1 bar)! Doubt wavers the signal (Jas 1:6-7) or alignment is incomplete. Trust God to restore full bars.',
+        msgNone: 'No signal! A good Father gives bread, not stones (Matt 7:9-11; Jas 4:2-3).',
+      },
+    };
+    let lang = 'zh', cond = { abide: true, will: true, doubt: false, selfish: false };
+    let motionOn = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    function render() {
+      const d = TEXT[lang];
+      const stage = document.getElementById('art-stage');
+      // 3 crisp states: 'strong' | 'weak' | 'none'
+      let level = 'weak';
+      if (cond.selfish || (!cond.abide && !cond.will)) {
+        level = 'none';
+      } else if (cond.abide && cond.will && !cond.doubt) {
+        level = 'strong';
+      } else {
+        level = 'weak';
+      }
+
+      stage.classList.toggle('is-strong', level === 'strong');
+      stage.classList.toggle('is-weak', level === 'weak');
+      stage.classList.toggle('is-none', level === 'none');
+      stage.classList.toggle('motion-on', motionOn);
+
+      document.getElementById('btn-lang').textContent = d.lang;
+      document.getElementById('btn-motion').textContent = motionOn ? d.pause : d.play;
+      document.getElementById('hdr-title').textContent = d.hdrTitle;
+      document.getElementById('hdr-sub').textContent = d.hdrSub;
+
+      const dot = document.getElementById('w-dot');
+      const w1 = document.getElementById('w-1'), w2 = document.getElementById('w-2'), w3 = document.getElementById('w-3');
+      const halo = document.getElementById('wifi-halo');
+      const badge = document.getElementById('signal-badge');
+
+      if (level === 'strong') {
+        dot.setAttribute('fill', '#22c55e'); dot.setAttribute('opacity', '1'); dot.setAttribute('filter', 'url(#glowGreen)');
+        [w1, w2, w3].forEach((w) => { w.setAttribute('stroke', '#22c55e'); w.setAttribute('opacity', '1'); w.setAttribute('filter', 'url(#glowGreen)'); });
+        halo.setAttribute('fill', '#22c55e'); halo.setAttribute('opacity', '0.2');
+        badge.className = 'signal-card sig-green'; badge.textContent = d.sigStrong;
+      } else if (level === 'weak') {
+        dot.setAttribute('fill', '#f59e0b'); dot.setAttribute('opacity', '1'); dot.setAttribute('filter', 'url(#glowAmber)');
+        w1.setAttribute('stroke', '#f59e0b'); w1.setAttribute('opacity', '0.96'); w1.setAttribute('filter', 'url(#glowAmber)');
+        w2.setAttribute('stroke', '#94a3b8'); w2.setAttribute('opacity', '0.24'); w2.removeAttribute('filter');
+        w3.setAttribute('stroke', '#94a3b8'); w3.setAttribute('opacity', '0.18'); w3.removeAttribute('filter');
+        halo.setAttribute('fill', '#f59e0b'); halo.setAttribute('opacity', '0.14');
+        badge.className = 'signal-card sig-amber'; badge.textContent = d.sigWeak;
+      } else {
+        dot.setAttribute('fill', '#ef4444'); dot.setAttribute('opacity', '0.72'); dot.setAttribute('filter', 'url(#glowRed)');
+        [w1, w2, w3].forEach((w) => { w.setAttribute('stroke', '#64748b'); w.setAttribute('opacity', '0.22'); w.removeAttribute('filter'); });
+        halo.setAttribute('fill', '#ef4444'); halo.setAttribute('opacity', '0.09');
+        badge.className = 'signal-card sig-red'; badge.textContent = d.sigNone;
+      }
+
+      document.getElementById('pre-aligned').textContent = d.preAligned;
+      document.getElementById('pre-doubt').textContent = d.preDoubt;
+      document.getElementById('pre-selfish').textContent = d.preSelfish;
+      document.getElementById('pre-aligned').className = 'preset-btn' + (level === 'strong' ? ' is-aligned' : '');
+      document.getElementById('pre-doubt').className = 'preset-btn' + (level === 'weak' ? ' is-doubt' : '');
+      document.getElementById('pre-selfish').className = 'preset-btn' + (level === 'none' ? ' is-selfish' : '');
+
+      ['abide', 'will'].forEach((k) => { const el = document.getElementById('cond-' + k); el.textContent = d.conds[k]; el.className = 'cond-btn' + (cond[k] ? ' good-on' : ''); });
+      ['doubt', 'selfish'].forEach((k) => { const el = document.getElementById('cond-' + k); el.textContent = d.conds[k]; el.className = 'cond-btn' + (cond[k] ? ' bad-on' : ''); });
+      document.getElementById('status-msg').textContent = level === 'strong' ? d.msgStrong : level === 'weak' ? d.msgWeak : d.msgNone;
+    }
+
+    ['abide', 'will', 'doubt', 'selfish'].forEach((k) => document.getElementById('cond-' + k).addEventListener('click', () => { cond[k] = !cond[k]; render(); }));
+    document.getElementById('pre-aligned').addEventListener('click', () => { cond = { abide: true, will: true, doubt: false, selfish: false }; render(); });
+    document.getElementById('pre-doubt').addEventListener('click', () => { cond = { abide: true, will: true, doubt: true, selfish: false }; render(); });
+    document.getElementById('pre-selfish').addEventListener('click', () => { cond = { abide: false, will: false, doubt: false, selfish: true }; render(); });
+    document.getElementById('btn-lang').addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; render(); });
+    document.getElementById('btn-motion').addEventListener('click', () => { motionOn = !motionOn; render(); });
+    render();
+  </script>
+</body>
+</html>

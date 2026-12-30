@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>得勝的確據：馬拉松賽道 | Assurance of Victory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #121810; --panel: rgba(24, 33, 21, 0.92); --border: rgba(234, 179, 72, 0.25);
+      --gold: #eab348; --gold-soft: #f5d896; --parchment: #f6f2e9; --muted: #b8b8a8;
+      --sage: #52b788; --sky: #8ecae6; --rose: #e05a6d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #121810; color: var(--parchment);
+      font-family: 'Outfit', 'Noto Sans TC', sans-serif;
+      user-select: none; -webkit-font-smoothing: antialiased;
+    }
+    .shell { display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; }
+    header {
+      flex-shrink: 0; padding: 8px 14px; z-index: 30;
+      background: rgba(15, 20, 12, 0.92); border-bottom: 1px solid rgba(234, 179, 72, 0.18);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .hdr-copy h1 { font-family: 'Noto Serif TC', serif; font-size: clamp(12px, 2.4vw, 15px); font-weight: 900; }
+    .hdr-copy p { font-size: 10px; color: var(--gold-soft); }
+    .hdr-actions { display: inline-flex; gap: 6px; }
+    .chip {
+      border: 1px solid var(--border); background: rgba(24, 33, 21, 0.9); color: var(--parchment);
+      border-radius: 9px; padding: 4px 9px; font-size: 10.5px; font-weight: 700; font-family: inherit; cursor: pointer;
+    }
+
+    .stage-wrap {
+      position: relative; flex: 1; min-height: 0; width: 100%;
+      container-type: size; display: grid; place-items: center; overflow: hidden; background: #121810;
+    }
+    .art-stage {
+      position: relative; aspect-ratio: 4 / 3;
+      width: min(100cqw, calc(100cqh * 4 / 3)); height: min(100cqh, calc(100cqw * 3 / 4));
+      overflow: hidden;
+    }
+    .base-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 0.45s ease; }
+    .art-stage.mode-fall .base-art { filter: brightness(0.84) saturate(0.76); }
+    .art-stage.mode-victory .base-art { filter: brightness(1.06) saturate(1.1); }
+    .vignette { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 38px 10px rgba(18, 24, 16, 0.65); }
+
+    svg.overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+    @keyframes dashMarch { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -48; } }
+    @media (prefers-reduced-motion: no-preference) {
+      .art-stage.motion-on .path-flow { animation: dashMarch 1.8s linear infinite; }
+    }
+
+    .pin-layer { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+    .pin {
+      position: absolute; transform: translate(-50%, -50%);
+      padding: 2.5px 8px; border-radius: 999px; white-space: nowrap;
+      font-size: clamp(8px, 1.35cqw, 11.5px); font-weight: 800;
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.52); border: 1px solid;
+    }
+    .pin-sage { background: rgba(16, 38, 26, 0.92); border-color: rgba(82, 183, 136, 0.85); color: #ccf5df; }
+    .pin-gold { background: rgba(45, 33, 11, 0.94); border-color: rgba(234, 179, 72, 0.9); color: #fce8b2; }
+    .pin-rose { background: rgba(50, 19, 25, 0.94); border-color: rgba(224, 90, 109, 0.82); color: #ffd4da; }
+    .pin-sky  { background: rgba(16, 35, 48, 0.94); border-color: rgba(142, 202, 230, 0.85); color: #d5f0fc; }
+    .pin-crown { background: linear-gradient(135deg, rgba(64, 45, 10, 0.95), rgba(44, 31, 9, 0.95)); border-color: #f6dc93; color: #fff1c2; font-family: 'Noto Serif TC', serif; }
+
+    footer {
+      flex-shrink: 0; z-index: 30; background: rgba(13, 18, 11, 0.96);
+      border-top: 1px solid rgba(234, 179, 72, 0.2); padding: 9px 12px;
+    }
+    .controls-inner { max-width: 740px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; }
+    .weapons-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    .wp-btn {
+      text-align: left; padding: 5px 9px; border-radius: 9px; cursor: pointer;
+      border: 1px solid rgba(246, 242, 233, 0.14); background: rgba(24, 33, 21, 0.84); color: var(--muted);
+      font-family: inherit; font-size: clamp(9.5px, 1.8vw, 11px); font-weight: 700;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .wp-btn.is-on { background: rgba(234, 179, 72, 0.22); border-color: rgba(234, 179, 72, 0.88); color: #fde9b3; }
+    .actions-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .act-btn { flex: 1 1 160px; padding: 7px 12px; border-radius: 10px; border: 0; cursor: pointer; font-family: inherit; font-size: 11px; font-weight: 900; }
+    .act-fall { background: rgba(196, 67, 86, 0.92); color: #fff7f8; }
+    .act-recover { background: linear-gradient(135deg, #5aa7c7, #97d7ee); color: #0e1d26; }
+    .act-victory { background: linear-gradient(135deg, #d89b2c, #f4d27d); color: #171d11; }
+    .hidden { display: none !important; }
+    .status-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 6px 11px; font-size: 10.5px; line-height: 1.4; color: var(--parchment); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="hdr-copy">
+        <h1 id="hdr-title">得勝的確據 · 信仰馬拉松賽道</h1>
+        <p id="hdr-sub">誘惑來源（雅 1:13-14）：私慾・非神（世界和魔鬼）</p>
+      </div>
+      <div class="hdr-actions">
+        <button id="btn-lang" class="chip" type="button">EN</button>
+        <button id="btn-motion" class="chip" type="button">暫停動態</button>
+        <button id="btn-reset" class="chip" type="button">重設</button>
+      </div>
+    </header>
+
+    <div class="stage-wrap">
+      <div id="art-stage" class="art-stage motion-on">
+        <img
+          src="./assets/infographic-ch5-victory-path.jpg"
+          alt="馬拉松紅色跑道通往中央岔路，上方金色賽道通往桂冠終點，下方充滿香蕉皮與障礙物，藍色跑道可回到起點。"
+          class="base-art"
+        />
+        <div class="vignette"></div>
+
+        <svg class="overlay" viewBox="0 0 1200 900" aria-hidden="true">
+          <path id="path-start" d="M 45 735 L 575 462" fill="none" stroke="#52b788" stroke-width="5" opacity="0.4" />
+          <path id="path-escape" d="M 575 462 L 995 210" fill="none" stroke="#eab348" stroke-width="6.5" stroke-dasharray="14 10" class="path-flow" opacity="0.7" />
+          <path id="path-sin" d="M 575 462 Q 760 510 932 662" fill="none" stroke="#e05a6d" stroke-width="5.5" stroke-dasharray="12 12" opacity="0.62" />
+          <path id="path-recover" d="M 932 662 Q 760 835 455 805 T 232 650" fill="none" stroke="#8ecae6" stroke-width="5.5" stroke-dasharray="12 12" class="path-flow" opacity="0.68" />
+
+          <!-- Animated Marathon Runner Figure! -->
+          <g id="runner" transform="translate(300 600)">
+            <ellipse cx="0" cy="24" rx="16" ry="5" fill="rgba(0,0,0,0.45)" />
+            <g id="runner-body">
+              <!-- Back leg & arm -->
+              <line id="leg-b" x1="0" y1="0" x2="-10" y2="20" stroke="#1e293b" stroke-width="6" stroke-linecap="round" />
+              <line id="arm-b" x1="0" y1="-20" x2="12" y2="-8" stroke="#f5d896" stroke-width="5" stroke-linecap="round" />
+              <!-- Torso jersey -->
+              <line x1="0" y1="-24" x2="0" y2="2" stroke="#eab348" id="jersey" stroke-width="11" stroke-linecap="round" />
+              <!-- Runner bib stripe -->
+              <line x1="-3" y1="-12" x2="3" y2="-12" stroke="#fff8e8" stroke-width="3" />
+              <!-- Head -->
+              <circle cx="2" cy="-35" r="8.5" fill="#f3d2b3" stroke="#1e293b" stroke-width="2" />
+              <!-- Headband -->
+              <path d="M -6 -38 Q 2 -42 10 -37" fill="none" stroke="#e05a6d" stroke-width="2.5" />
+              <!-- Front leg & arm -->
+              <line id="leg-f" x1="0" y1="0" x2="12" y2="20" stroke="#0f172a" stroke-width="6" stroke-linecap="round" />
+              <line id="arm-f" x1="0" y1="-20" x2="-12" y2="-8" stroke="#f5d896" stroke-width="5" stroke-linecap="round" />
+            </g>
+          </g>
+        </svg>
+
+        <div class="pin-layer">
+          <div id="pin-follow" class="pin pin-sage" style="left:21%;top:57%;">跟從神的路</div>
+          <div id="pin-tempt" class="pin pin-gold" style="left:46%;top:41%;">誘惑 (雅 1:13-14)</div>
+          <div id="pin-escape" class="pin pin-gold" style="left:65%;top:31%;">出路 (林前 10:13)</div>
+          <div id="pin-crown" class="pin pin-crown" style="left:85%;top:7%;">得勝 · 終點冠冕</div>
+          <div id="pin-sin" class="pin pin-rose" style="left:79%;top:56%;">犯罪 · 障礙陷阱 (雅 1:15)</div>
+          <div id="pin-forgive" class="pin pin-sky" style="left:46%;top:90%;">認罪回轉 → 赦罪確據 (約壹 1:8-10)</div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="controls-inner">
+        <div class="weapons-grid">
+          <button type="button" class="wp-btn" data-wp="0" id="wp-0">1. 謹記神的話（詩 119:9&amp;11）</button>
+          <button type="button" class="wp-btn" data-wp="1" id="wp-1">2. 遠離惡事（箴 4:14-15）</button>
+          <button type="button" class="wp-btn" data-wp="2" id="wp-2">3. 彼此互相勸勉（來 3:12-13）</button>
+          <button type="button" class="wp-btn" data-wp="3" id="wp-3">4. 捨棄舊生活（弗 4:22-23）</button>
+        </div>
+        <div class="actions-row">
+          <button type="button" id="btn-fall" class="act-btn act-fall">誤入陷阱（失足犯罪）</button>
+          <button type="button" id="btn-confess" class="act-btn act-recover hidden">向神認罪 → 回到藍色復原跑道</button>
+          <button type="button" id="btn-victory" class="act-btn act-victory">堅持出路 → 衝向得勝終點</button>
+        </div>
+        <div id="status-msg" class="status-card"></div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const TEXT = {
+      zh: {
+        lang: 'EN', pause: '暫停動態', play: '播放動態', reset: '重設',
+        hdrTitle: '得勝的確據 · 信仰馬拉松賽道',
+        hdrSub: '誘惑來源（雅 1:13-14）：私慾・非神（世界和魔鬼）',
+        follow: '跟從神的路', tempt: '誘惑 (雅 1:13-14)', sin: '犯罪 · 障礙陷阱 (雅 1:15)',
+        escape: '出路 (林前 10:13)', crown: '得勝 · 終點冠冕', forgive: '認罪回轉 → 赦罪確據 (約壹 1:8-10)',
+        btnFall: '誤入陷阱（失足犯罪）', btnConfess: '向神認罪 → 回到藍色復原跑道', btnVictory: '堅持出路 → 衝向得勝終點',
+        weapons: ['1. 謹記神的話（詩 119:9&11）', '2. 遠離惡事（箴 4:14-15）', '3. 彼此互相勸勉（來 3:12-13）', '4. 捨棄舊生活（弗 4:22-23）'],
+        msgIdle: '像跑馬拉松一樣奔走天路！開啟上方 4 項裝備，再試試讓跑手衝向「出路 → 終點冠冕」，或看看誤入「香蕉皮垃圾陷阱」後如何認罪重回賽道！',
+        msgFall: '滑倒在「犯罪（雅 1:15）」充滿香蕉皮與障礙的歧途！別灰心放棄，點擊「向神認罪」沿著藍色復原跑道重新出發。',
+        msgRecover: '認罪悔改，神信實公義必赦免（約壹 1:8-10），把你平安帶回奔向終點的跑道！',
+        msgVictory: '「神是信實的…總要給你們開一條出路，叫你們能忍受得住。」（林前 10:13）衝線奪得得勝冠冕！',
+      },
+      en: {
+        lang: '中文', pause: 'Pause', play: 'Play', reset: 'Reset',
+        hdrTitle: 'Assurance of Victory · Faith Marathon',
+        hdrSub: 'Source (Jas 1:13-14): Desire • NOT God (World & Devil)',
+        follow: 'God’s Track', tempt: 'Temptation (Jas 1:13-14)', sin: 'Sin Hazards (Jas 1:15)',
+        escape: 'Way Out (1 Cor 10:13)', crown: 'Victory · Finish Crown', forgive: 'Confess → Recovery Lane (1 Jn 1:8-10)',
+        btnFall: 'Slip into Hazard (Sin)', btnConfess: 'Confess → Blue Recovery Lane', btnVictory: 'Take Way Out → Finish Line',
+        weapons: ['1. God’s Word (Ps 119:9&11)', '2. Avoid Evil (Prov 4:14-15)', '3. Encourage Others (Heb 3:12-13)', '4. New Self (Eph 4:22-23)'],
+        msgIdle: 'Run the marathon of faith! Toggle the 4 tools, then send the runner up God’s Way Out or down the hazard alley to see Confession in action!',
+        msgFall: 'Slipped in the chaotic alley of sin (Jas 1:15). Don’t quit—tap "Confess" to run back along the blue recovery lane!',
+        msgRecover: 'God faithfully forgives and cleanses (1 John 1:8-10), returning you to the race!',
+        msgVictory: 'Finish line victory! "God is faithful… he will provide a way out." (1 Cor 10:13)',
+      },
+    };
+
+    let lang = 'zh', weapons = [false, false, false, false], activePath = 'idle', progress = 0.5, stride = 0;
+    let motionOn = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    const pStart = document.getElementById('path-start');
+    const pEscape = document.getElementById('path-escape');
+    const pSin = document.getElementById('path-sin');
+    const pRecover = document.getElementById('path-recover');
+    const runner = document.getElementById('runner');
+    const runnerBody = document.getElementById('runner-body');
+    const jersey = document.getElementById('jersey');
+    const legF = document.getElementById('leg-f'), legB = document.getElementById('leg-b');
+    const armF = document.getElementById('arm-f'), armB = document.getElementById('arm-b');
+
+    function poseRunner(pathEl, frac, flipX, color, mode) {
+      const len = pathEl.getTotalLength();
+      const pt = pathEl.getPointAtLength(Math.max(0, Math.min(1, frac)) * len);
+      runner.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${(pt.y - 22).toFixed(1)})`);
+      jersey.setAttribute('stroke', color);
+
+      if (mode === 'triumph') {
+        runnerBody.setAttribute('transform', 'scale(1)');
+        armF.setAttribute('x2', '-12'); armF.setAttribute('y2', '-38');
+        armB.setAttribute('x2', '14'); armB.setAttribute('y2', '-38');
+        legF.setAttribute('x2', '8'); legF.setAttribute('y2', '22');
+        legB.setAttribute('x2', '-8'); legB.setAttribute('y2', '22');
+      } else if (mode === 'fallen') {
+        runnerBody.setAttribute('transform', 'translate(0 16) rotate(68)');
+      } else {
+        const s = motionOn ? Math.sin(stride) : 0.4;
+        runnerBody.setAttribute('transform', `scale(${flipX ? -1 : 1} 1) rotate(8)`);
+        legF.setAttribute('x2', String(14 * s)); legF.setAttribute('y2', '21');
+        legB.setAttribute('x2', String(-14 * s)); legB.setAttribute('y2', '21');
+        armF.setAttribute('x2', String(-13 * s)); armF.setAttribute('y2', '-7');
+        armB.setAttribute('x2', String(13 * s)); armB.setAttribute('y2', '-7');
+      }
+    }
+
+    let idleT = 0;
+    function tick() {
+      requestAnimationFrame(tick);
+      if (motionOn) { stride += 0.22; idleT += 0.014; }
+      if (activePath === 'idle') {
+        poseRunner(pStart, 0.55 + (motionOn ? Math.sin(idleT) * 0.14 : 0), false, '#52b788', 'run');
+      } else if (activePath === 'victory') {
+        progress = Math.min(1, progress + (motionOn ? 0.011 : 1));
+        poseRunner(pEscape, progress, false, '#eab348', progress >= 0.96 ? 'triumph' : 'run');
+      } else if (activePath === 'fall') {
+        progress = Math.min(1, progress + (motionOn ? 0.012 : 1));
+        poseRunner(pSin, progress, false, '#e05a6d', progress >= 0.9 ? 'fallen' : 'run');
+      } else if (activePath === 'recover') {
+        progress = Math.min(1, progress + (motionOn ? 0.009 : 1));
+        poseRunner(pRecover, progress, true, '#8ecae6', 'run');
+        if (progress >= 1) {
+          activePath = 'idle';
+          document.getElementById('btn-confess').classList.add('hidden');
+          document.getElementById('btn-fall').classList.remove('hidden');
+        }
+      }
+    }
+
+    function render() {
+      const d = TEXT[lang];
+      const stage = document.getElementById('art-stage');
+      stage.classList.toggle('motion-on', motionOn);
+      stage.classList.toggle('mode-fall', activePath === 'fall');
+      stage.classList.toggle('mode-victory', activePath === 'victory');
+      document.getElementById('btn-lang').textContent = d.lang;
+      document.getElementById('btn-motion').textContent = motionOn ? d.pause : d.play;
+      document.getElementById('btn-reset').textContent = d.reset;
+      document.getElementById('hdr-title').textContent = d.hdrTitle;
+      document.getElementById('hdr-sub').textContent = d.hdrSub;
+      document.getElementById('pin-follow').textContent = d.follow;
+      document.getElementById('pin-tempt').textContent = d.tempt;
+      document.getElementById('pin-sin').textContent = d.sin;
+      document.getElementById('pin-escape').textContent = d.escape;
+      document.getElementById('pin-crown').textContent = d.crown;
+      document.getElementById('pin-forgive').textContent = d.forgive;
+      document.getElementById('btn-fall').textContent = d.btnFall;
+      document.getElementById('btn-confess').textContent = d.btnConfess;
+      document.getElementById('btn-victory').textContent = d.btnVictory;
+      d.weapons.forEach((l, i) => { const el = document.getElementById('wp-' + i); el.textContent = l; el.classList.toggle('is-on', weapons[i]); });
+      pEscape.setAttribute('stroke-width', String(5.5 + weapons.filter(Boolean).length * 0.9));
+      document.getElementById('status-msg').textContent = activePath === 'fall' ? d.msgFall : activePath === 'recover' ? d.msgRecover : activePath === 'victory' ? d.msgVictory : d.msgIdle;
+    }
+
+    function goPath(m) {
+      activePath = m; progress = 0;
+      if (m === 'fall') { document.getElementById('btn-fall').classList.add('hidden'); document.getElementById('btn-confess').classList.remove('hidden'); }
+      if (m === 'victory') { document.getElementById('btn-confess').classList.add('hidden'); document.getElementById('btn-fall').classList.remove('hidden'); }
+      render();
+    }
+    document.querySelectorAll('[data-wp]').forEach((b) => b.addEventListener('click', () => { const i = Number(b.dataset.wp); weapons[i] = !weapons[i]; render(); }));
+    document.getElementById('btn-fall').addEventListener('click', () => goPath('fall'));
+    document.getElementById('btn-confess').addEventListener('click', () => goPath('recover'));
+    document.getElementById('btn-victory').addEventListener('click', () => goPath('victory'));
+    document.getElementById('btn-reset').addEventListener('click', () => { activePath = 'idle'; progress = 0; document.getElementById('btn-confess').classList.add('hidden'); document.getElementById('btn-fall').classList.remove('hidden'); render(); });
+    document.getElementById('btn-lang').addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; render(); });
+    document.getElementById('btn-motion').addEventListener('click', () => { motionOn = !motionOn; render(); });
+    render(); tick();
+  </script>
+</body>
+</html>

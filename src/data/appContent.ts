@@ -35,7 +35,7 @@ export const homeCards = [
   },
   {
     id: 'home-library',
-    title: '查經學習',
+    title: '自修學習',
     description: '深入探索神的話語。',
     icon: 'menu_book',
     route: '/library',

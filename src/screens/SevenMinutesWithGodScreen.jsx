@@ -1,45 +1,16 @@
-import { useEffect, useState } from 'react';
-import { PageHeader } from '../components/PageHeader';
-import { Icon } from '../components/Icon';
-import { JourneyPager } from '../components/JourneyPager';
+import { ExtensionStudyReader } from '../components/content/ExtensionStudyReader';
+import { SevenMinuteTimer } from '../components/interactive/SevenMinuteTimer';
 
-function SavedAnswer({ storageKey }) {
-  const [answer, setAnswer] = useState('');
-  const storageName = `ifu:${storageKey}`;
-
-  useEffect(() => {
-    setAnswer(window.localStorage.getItem(storageName) ?? '');
-
-    const handleUpdate = () => {
-      setAnswer(window.localStorage.getItem(storageName) ?? '');
-    };
-    window.addEventListener('ifu-answers-updated', handleUpdate);
-    return () => window.removeEventListener('ifu-answers-updated', handleUpdate);
-  }, [storageName]);
-
-  function handleChange(event) {
-    setAnswer(event.target.value);
-    window.localStorage.setItem(storageName, event.target.value);
-  }
-
+function ArticleSection({ id, title, children }) {
   return (
-    <textarea
-      value={answer}
-      onChange={handleChange}
-      rows={3}
-      className="mt-4 min-h-24 w-full resize-y rounded-[1.2rem] border border-outline-variant bg-white/70 p-4 text-base leading-7 text-on-surface outline-none transition focus:border-secondary focus:ring-4 focus:ring-secondary/10"
-      placeholder="在這裡輸入你的答案..."
-    />
-  );
-}
-
-function ArticleSection({ title, children }) {
-  return (
-    <section className="rounded-[2rem] bg-surface-container-lowest p-6 shadow-[0_18px_42px_rgba(40,53,28,0.08)]">
-      <h2 className="font-headline text-[1.75rem] leading-tight text-primary">
+    <section
+      id={id}
+      className="scroll-mt-36 rounded-[2rem] border border-outline-variant/30 bg-surface-container-lowest p-6 sm:p-7 shadow-[0_14px_36px_rgba(40,53,28,0.06)]"
+    >
+      <h2 className="font-headline text-[1.5rem] sm:text-[1.65rem] font-bold leading-tight text-primary">
         {title}
       </h2>
-      <div className="mt-5 space-y-5 text-[1.02rem] leading-8 text-on-surface-variant">
+      <div className="mt-4 space-y-4 text-[1.04rem] leading-8 text-on-surface-variant">
         {children}
       </div>
     </section>
@@ -93,42 +64,35 @@ const ministryNotes = [
   'Dixon Hoste was the only one of the Cambridge Seven who was not educated at Cambridge. He succeeded Hudson Taylor as the Director of the CIM and for thirty years, he led the Mission. He retired in 1935 but remained in China until 1945, when he was interned by the Japanese. He died in London in May 1946 and was the last remaining member of the Cambridge Seven to die.',
 ];
 
+const sevenMinutesSections = [
+  { id: 'sm-1', title: '1. 晨更的緣起與挑戰' },
+  { id: 'sm-2', title: '2. 與神獨處的重要性' },
+  { id: 'sm-3', title: '3. 開始你的七分鐘計劃' },
+  { id: 'sm-4', title: '4. 七分鐘流程總結' },
+  { id: 'sm-5', title: '5. 結語與立約' },
+  { id: 'sm-6', title: 'The Cambridge Seven 劍橋七傑' },
+];
+
 export function SevenMinutesWithGodScreen() {
   return (
-    <>
-      <PageHeader title="七分鐘與神獨處" backTo="/journey/quiet-time" />
-
-      <main className="px-6 pb-36 pt-8">
-        <section className="rounded-[2.35rem] bg-primary p-8 text-white shadow-[0_28px_72px_rgba(40,53,28,0.22)]">
-          <div className="mb-7 inline-flex rounded-full bg-secondary-fixed px-4 py-1.5 text-[11px] font-extrabold tracking-[0.2em] text-on-secondary-fixed">
-            《靈修》延伸學習 (A)
-          </div>
-          <h1 className="font-headline text-[2.35rem] leading-tight">
-            七分鐘與神獨處
-          </h1>
-          <p className="mt-5 text-sm leading-7 text-on-primary-container">
-            Source: Adapted from "Seven Minutes with God: How To Plan a Daily Quiet Time" by Robert Foster, “Wikipedia”, and “The Evangelisation of the World: A Missionary Band”
-          </p>
-        </section>
-
-        <section className="mt-8 rounded-[2rem] bg-surface-container-low p-6 shadow-[0_18px_42px_rgba(40,53,28,0.08)]">
-          <h2 className="font-headline text-[1.55rem] text-primary">
-            閱讀以下文章，並思考 :
-          </h2>
-          <div className="mt-5 grid gap-4">
-            {reflectionPrompts.map((prompt, index) => (
-              <article key={prompt} className="rounded-[1.45rem] bg-white p-5">
-                <p className="font-headline text-[1.1rem] leading-8 text-primary">
-                  {index + 1}. {prompt}
-                </p>
-                <SavedAnswer storageKey={`seven-minutes-reflection-${index + 1}`} />
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <div className="mt-8 grid gap-6">
-          <ArticleSection title="1. 晨更的緣起與挑戰">
+    <ExtensionStudyReader
+      pageTitle="七分鐘與神獨處"
+      backTo="/journey/quiet-time"
+      backLabel="靈修"
+      badge="《靈修》延伸學習 (A)"
+      title="七分鐘與神獨處"
+      subtitle='Source: Adapted from "Seven Minutes with God: How To Plan a Daily Quiet Time" by Robert Foster, “Wikipedia”, and “The Evangelisation of the World: A Missionary Band”'
+      prompts={reflectionPrompts}
+      storagePrefix="seven-minutes-reflection"
+      sections={sevenMinutesSections}
+      estimatedMinutes={8}
+      siblingLink={{
+        to: '/journey/quiet-time/new-to-you',
+        label: '延伸學習 (B)',
+      }}
+    >
+      <div className="grid gap-6">
+        <ArticleSection id="sm-1" title="1. 晨更的緣起與挑戰">
             <QuoteBlock>1882年，劍橋大學在其校園裏首次給世界興起這個口號：記得守晨更 (morning watch)。</QuoteBlock>
             <p>一些像胡伯和東登的學生發覺他們的日子受到功課，講章，運動和競爭的壓力，生活被狂熱與活動佔有了。這一羣虔誠的信徒不久就看出他們的靈性受到威脅，若不及時援救將會達到不可收拾的地步。</p>
             <p>他們在自我分析後所得的結論就是要守晨更：一個利用每個新的一天的首幾分鐘單獨與神同在讀經禱告的計劃。</p>
@@ -136,12 +100,12 @@ export function SevenMinutesWithGodScreen() {
             <p>但這一羣人也同時發覺到，要能及時起床守晨更，其困難性與重要性互相媲美。其中的東登決心要把懶惰改成紀律。他設計出一個自動而有効醫治懶惰的秘方：他在床邊安置了一新奇的機械，設計「利用鬧鐘的震動力，發動釣魚竿上的線，把上了鈎的被單吊上半空，遠離睡者」。東登要起身會見他的上帝啊！</p>
           </ArticleSection>
 
-          <ArticleSection title="2. 與神獨處的重要性">
+          <ArticleSection id="sm-2" title="2. 與神獨處的重要性">
             <p>與上帝親密的交通，必需在每日晨更中重新得到。不論你如何稱呼：那安靜的時刻，個人靈修，晨更，或單獨崇拜 ……。這清晨的神聖幾分鐘解釋了基督教信仰的奧密。它有如一條聯繫被上帝使用的人的金錢，從摩西到大衛利賓士頓 (David Livingstone)；從先知阿摩司到葛培理，富有者與貧窮者，商人與軍人，任何被主重用的人都重視這段時間：與神獨處的時刻。</p>
             <p>大衛在詩57:7說「上帝啊，我心堅定，我心堅定。」一個堅定的心能促成生命的穩定。很少信徒有這樣的心志和生命。其中所缺乏的就是一個「怎樣開始並維持晨更」的計劃。</p>
           </ArticleSection>
 
-          <ArticleSection title="3. 開始你的七分鐘計劃">
+          <ArticleSection id="sm-3" title="3. 開始你的七分鐘計劃">
             <p>我建議你從七分鐘開始，五分鐘可能太短，十分鐘對初學者可能顯得太長。你願意抽出每早晨的七分鐘嗎？不是七天內的五個早晨，也不是六天裏的六個早晨，而是七天裏的七個早晨！ 祈求上帝幫助你：「上帝啊！我要在每早晨抽出最少七分鐘與你相會，明天鬧鐘在六點十五分响時，我要對你守約。」</p>
             <p>或許你的禱告是這樣的：「耶和華啊！早晨祢必聽我的聲音，早晨我必向祢陳明我的心意，並要儆醒。」（詩5:3）你要怎樣利用這七分鐘呢？起床料理一番後，找一個肅靜的地方，預備好一本聖經，在那兒享受與神獨處的七分鐘 。</p>
             <h3 className="font-headline text-[1.3rem] text-primary">第一階段：預備心（半分鐘）</h3>
@@ -160,7 +124,7 @@ export function SevenMinutesWithGodScreen() {
             </ol>
           </ArticleSection>
 
-          <ArticleSection title="4. 七分鐘流程總結">
+          <ArticleSection id="sm-4" title="4. 七分鐘流程總結">
             <p>讓我們把這七分鐘簡列如下：</p>
             <div className="overflow-hidden rounded-[1.3rem] bg-surface-container-low">
               <table className="w-full border-collapse text-left">
@@ -176,12 +140,14 @@ export function SevenMinutesWithGodScreen() {
             </div>
           </ArticleSection>
 
-          <ArticleSection title="5. 結語與立約">
+          <SevenMinuteTimer />
+
+          <ArticleSection id="sm-5" title="5. 結語與立約">
             <p>七分鐘晨更法不是一成不變的規條，乃是一個指南。不久你會發覺七分鐘的不足，逐漸你會增加到20分鐘，甚至30分鐘的寶貴時刻與上帝獨處，不要忠心於習慣而忠心於上帝。</p>
             <p>不要因别人如此行，你也照做。它不是無味的任務，也不是最終的目的，而是上帝已賜給這最寶貴的交通機會。現在就與神立約維護，培養並維持你七分鐘的晨更。</p>
           </ArticleSection>
 
-          <ArticleSection title="The Cambridge Seven 劍橋七傑">
+          <ArticleSection id="sm-6" title="The Cambridge Seven 劍橋七傑">
             <h3 className="font-headline text-[1.25rem] text-primary">The Seven Students Who Became Missionaries to China</h3>
             <p>The Cambridge Seven (劍橋七傑) were seven students from Cambridge University and one from the Royal Military Academy. In 1885, they gave up all wealth and privilege to become missionaries to China through the China Inland Mission (中國內地會 ; now known as The Overseas Missionary Fellowship 海外基督使團).  The seven were:</p>
             <ul className="grid gap-2">
@@ -209,12 +175,7 @@ export function SevenMinutesWithGodScreen() {
               ))}
             </ul>
           </ArticleSection>
-        </div>
-
-        <section className="mt-8">
-          <JourneyPager previous={{ to: '/journey/quiet-time', label: '靈修' }} />
-        </section>
-      </main>
-    </>
+      </div>
+    </ExtensionStudyReader>
   );
 }

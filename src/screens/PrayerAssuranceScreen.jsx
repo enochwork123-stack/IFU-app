@@ -1,10 +1,16 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { JourneyPager } from '../components/JourneyPager';
 import { PageHeader } from '../components/PageHeader';
 import { SavedAnswer } from '../components/SavedAnswer';
+import { ExtensionStudyReader } from '../components/content/ExtensionStudyReader';
 import { assetPath } from '../utils/assets';
+import {
+  ExtensionCard,
+  KeyVerseCard,
+  LessonHeroBanner,
+  QuestionCard,
+  ScriptureToggle as SharedScriptureToggle,
+} from '../components/lesson/LessonPrimitives';
 
 const prayerScriptures = {
   psalm628: {
@@ -109,124 +115,19 @@ const extensionBPrompts = [
 ];
 
 function ScriptureToggle({ scriptureKey }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const scripture = prayerScriptures[scriptureKey];
-
-  return (
-    <div className="rounded-[1.45rem] border border-outline-variant/60 bg-surface-container-lowest">
-      <button
-        type="button"
-        onClick={() => setIsOpen((current) => !current)}
-        className="flex w-full items-center justify-between gap-4 p-4 text-left text-primary"
-      >
-        <span>
-          <span className="block font-body text-[11px] font-extrabold tracking-[0.2em] text-secondary">
-            {scripture.book}
-          </span>
-          <span className="mt-1 block font-headline text-[1.15rem] leading-tight">
-            {scripture.reference}
-          </span>
-        </span>
-        <Icon
-          name={isOpen ? 'expand_less' : 'expand_more'}
-          className="shrink-0 text-[24px] text-secondary"
-        />
-      </button>
-      {isOpen ? (
-        <div className="border-t border-outline-variant/50 px-4 pb-5 pt-4">
-          <p className="font-headline text-[1.05rem] leading-8 text-primary">
-            {scripture.chinese}
-          </p>
-          <p className="mt-4 text-sm leading-7 text-on-surface-variant">
-            {scripture.english}
-          </p>
-        </div>
-      ) : null}
-    </div>
-  );
+  return <SharedScriptureToggle scripture={prayerScriptures[scriptureKey]} />;
 }
 
-function QuestionCard({ number, title, children }) {
+function ArticleSection({ id, title, children }) {
   return (
-    <article className="rounded-[2rem] bg-surface-container-lowest p-6 shadow-[0_18px_42px_rgba(40,53,28,0.08)]">
-      <div className="flex items-center gap-3 text-secondary">
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary-fixed font-body text-sm font-extrabold text-on-secondary-fixed">
-          {number}
-        </span>
-        <p className="font-body text-[11px] font-extrabold tracking-[0.2em]">
-          問題 {number}
-        </p>
-      </div>
-      <h3 className="mt-5 font-headline text-[1.45rem] leading-tight text-primary">
-        {title}
-      </h3>
-      <div className="mt-5 space-y-4">{children}</div>
-    </article>
-  );
-}
-
-function ExtensionCard({ title, to }) {
-  return (
-    <section className="rounded-[2rem] bg-surface-container-low p-6 shadow-[0_18px_42px_rgba(40,53,28,0.08)]">
-      <div className="flex items-center gap-3 text-secondary">
-        <Icon name="extension" className="text-[22px]" />
-        <p className="font-body text-[11px] font-extrabold tracking-[0.2em]">
-          延伸學習
-        </p>
-      </div>
-      <h3 className="mt-4 font-headline text-[1.55rem] leading-tight text-primary">
-        {title}
-      </h3>
-      <Link
-        to={to}
-        className="mt-6 inline-flex items-center gap-3 rounded-full bg-secondary px-6 py-3 text-sm font-extrabold tracking-[0.12em] text-white shadow-[0_14px_34px_rgba(121,89,0,0.22)] transition-all hover:brightness-105 active:scale-95"
-      >
-        開始延伸學習
-        <Icon name="arrow_forward" className="text-[18px]" />
-      </Link>
-    </section>
-  );
-}
-
-function ReflectionPromptList({ prompts, storagePrefix, placeholder }) {
-  return (
-    <section className="rounded-[2rem] bg-surface-container-low p-6 shadow-[0_18px_42px_rgba(40,53,28,0.08)]">
-      <div className="flex items-center gap-3 text-secondary">
-        <Icon name="psychology_alt" className="text-[22px]" />
-        <p className="font-body text-[11px] font-extrabold tracking-[0.2em]">
-          閱讀反思
-        </p>
-      </div>
-      <h2 className="mt-4 font-headline text-[1.65rem] leading-tight text-primary">
-        閱讀以下文章，並思考：
-      </h2>
-      <div className="mt-6 grid gap-5">
-        {prompts.map((prompt, index) => (
-          <article
-            key={prompt}
-            className="rounded-[1.55rem] bg-surface-container-lowest p-5"
-          >
-            <p className="text-[1.02rem] leading-8 text-on-surface">
-              {index + 1}. {prompt}
-            </p>
-            <SavedAnswer
-              storageKey={`${storagePrefix}-${index + 1}`}
-              placeholder={placeholder}
-            />
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function ArticleSection({ title, children }) {
-  return (
-    <section className="rounded-[2rem] bg-surface-container-lowest p-6 shadow-[0_18px_42px_rgba(40,53,28,0.08)]">
-      <h2 className="font-headline text-[1.75rem] leading-tight text-primary">
+    <section
+      id={id}
+      className="scroll-mt-36 rounded-[2rem] border border-outline-variant/30 bg-surface-container-lowest p-6 sm:p-7 shadow-[0_14px_36px_rgba(40,53,28,0.06)]"
+    >
+      <h2 className="font-headline text-[1.5rem] sm:text-[1.65rem] font-bold leading-tight text-primary">
         {title}
       </h2>
-      <div className="mt-5 space-y-5 text-[1.02rem] leading-8 text-on-surface-variant">
+      <div className="mt-4 space-y-4 text-[1.04rem] leading-8 text-on-surface-variant">
         {children}
       </div>
     </section>
@@ -275,41 +176,23 @@ export function PrayerAssuranceScreen() {
     <>
       <PageHeader title="禱告的確據" backTo="/journey" />
       <main className="px-6 pb-36 pt-8">
-        <section className="relative overflow-hidden rounded-[2.35rem] bg-primary p-8 text-white shadow-[0_28px_72px_rgba(40,53,28,0.22)]">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(255,223,160,0.18),_transparent_32%),linear-gradient(135deg,_rgba(255,255,255,0.05),_transparent_55%)]" />
-          <div className="relative">
-            <div className="mb-7 inline-flex rounded-full bg-secondary-fixed px-4 py-1.5 text-[11px] font-extrabold tracking-[0.2em] text-on-secondary-fixed">
-              新生命栽培 : (3)
-            </div>
-            <h2 className="font-headline text-[2.4rem] leading-tight">
-              禱告的確據
-            </h2>
-            <p className="mt-2 font-medium text-secondary-fixed font-body">Assurance of Prayer</p>
-            <p className="mt-5 text-[1.08rem] leading-8 text-on-primary-container">
-              我們藉禱告向神傾心吐意、倚靠祂、親近祂。禱告是神賜給祂兒女的重要權利，使我們在日常生活中支取屬靈的能力與平安。
-            </p>
-          </div>
-        </section>
+        <LessonHeroBanner
+          badge="新生命栽培 : (3)"
+          title="禱告的確據"
+          subtitle="Assurance of Prayer"
+          description="我們藉禱告向神傾心吐意、倚靠祂、親近祂。禱告是神賜給祂兒女的重要權利，使我們在日常生活中支取屬靈的能力與平安。"
+          stepId="prayer-assurance"
+        />
 
 
         <section className="mt-8 grid gap-5">
-          <section className="rounded-[2rem] bg-primary p-6 text-white shadow-[0_26px_68px_rgba(40,53,28,0.22)]">
-            <div className="flex items-center gap-3 text-secondary-fixed">
-              <Icon name="forum" className="text-[22px]" />
-              <p className="font-body text-[11px] font-extrabold tracking-[0.2em]">
-                本課金句
-              </p>
-            </div>
-            <p className="mt-5 font-headline text-[1.15rem] leading-9">
-              {prayerScriptures.psalm628.chinese}
-            </p>
-            <p className="mt-4 text-sm leading-7 text-on-primary-container">
-              {prayerScriptures.psalm628.english}
-            </p>
-            <p className="mt-5 font-body text-[11px] font-extrabold tracking-[0.22em] text-secondary-fixed">
-              詩篇 Psalm 62:8
-            </p>
-          </section>
+          <KeyVerseCard
+            label="本課金句"
+            icon="forum"
+            reference="詩篇 Psalm 62:8"
+            chinese={prayerScriptures.psalm628.chinese}
+            english={prayerScriptures.psalm628.english}
+          />
 
           <QuestionCard
             number="1"
@@ -391,10 +274,12 @@ export function PrayerAssuranceScreen() {
           <PrayerHowItWorksSection />
 
           <ExtensionCard
+            badge="延伸學習 (A)"
             title="《禱告的確據》延伸學習 (A) : 向神傾心吐意"
             to="/journey/prayer-assurance/pour-out-your-heart"
           />
           <ExtensionCard
+            badge="延伸學習 (B)"
             title="《禱告的確據》延伸學習 (B) : How Do We Pray?"
             to="/journey/prayer-assurance/how-do-we-pray"
           />
@@ -411,34 +296,41 @@ export function PrayerAssuranceScreen() {
   );
 }
 
+const prayerExtASections = [
+  { id: 'pa-1', title: '1. 引言' },
+  { id: 'pa-2', title: '2. 耶穌的禱告：跟神談話' },
+  { id: 'pa-3', title: '3. 神賜我們向祂禱告的權利' },
+  { id: 'pa-4', title: '4. 在禱告上經驗神的信實和能力' },
+  { id: 'pa-5', title: '5. 騰出時間禱告' },
+  { id: 'pa-6', title: '6. 向神傾心吐意' },
+];
+
 export function PrayerPourOutYourHeartScreen() {
   return (
-    <>
-      <PageHeader title="向神傾心吐意" backTo="/journey/prayer-assurance" />
-      <main className="px-6 pb-36 pt-8">
-        <section className="rounded-[2.35rem] bg-primary p-8 text-white shadow-[0_28px_72px_rgba(40,53,28,0.22)]">
-          <div className="mb-7 inline-flex rounded-full bg-secondary-fixed px-4 py-1.5 text-[11px] font-extrabold tracking-[0.2em] text-on-secondary-fixed">
-            《禱告的確據》延伸學習 (A)
-          </div>
-          <h1 className="font-headline text-[2.35rem] leading-tight">
-            向神傾心吐意
-          </h1>
-        </section>
-
-        <div className="mt-8 grid gap-6">
-          <ReflectionPromptList
-            prompts={extensionAPrompts}
-            storagePrefix="prayer-extension-a-reflection"
-          />
-
-          <ArticleSection title="1. 引言">
+    <ExtensionStudyReader
+      pageTitle="向神傾心吐意"
+      backTo="/journey/prayer-assurance"
+      backLabel="禱告的確據"
+      badge="《禱告的確據》延伸學習 (A)"
+      title="向神傾心吐意"
+      prompts={extensionAPrompts}
+      storagePrefix="prayer-extension-a-reflection"
+      sections={prayerExtASections}
+      estimatedMinutes={6}
+      siblingLink={{
+        to: '/journey/prayer-assurance/how-do-we-pray',
+        label: '延伸學習 (B)',
+      }}
+    >
+      <div className="grid gap-6">
+        <ArticleSection id="pa-1" title="1. 引言">
             <p>生命如何有效地成長？筆者有一個堂兄弟生下來便是軟骨的，一直到七歲還未能坐得穩當，更談不上能站立或走路了，甚至連吃飯也須要別人餵他。他到了七歲還不會說話，只會說些單音的字，終於就在那一年離開了世界。</p>
             <p>有許多基督徒已經得救，可惜靈性就像軟骨的孩子一樣，既是軟骨又是低能的，他們站不穩，也不會開口向人作見證；信主雖然多年，卻常要人照顧他們的靈性，常要人用屬靈的糧食餵養他們，不能站立得住。</p>
             <p>為甚麼這些重生的基督徒信主多年，還是像軟骨的孩子？因為他們得救以後忽略了四件事，就是禱告、認識聖經、作見證、參加聚會。</p>
             <p>就讓我們由禱告開始，看看一些實踐的要訣。</p>
           </ArticleSection>
 
-          <ArticleSection title="2. 耶穌的禱告：跟神談話">
+          <ArticleSection id="pa-2" title="2. 耶穌的禱告：跟神談話">
             <QuoteBlock>「親愛的弟兄啊，你們卻要在至聖的真道上造就自己，在聖靈裏禱告。」（猶大書 20）</QuoteBlock>
             <p>每一個基督徒信主以後便該有禱告的生活。禱告就好像人屬靈生命的呼吸，人生下來怎樣須要呼吸，重生後的人也照樣須要禱告。</p>
             <p>很多初信的朋友把禱告當作念經，其實禱告和念經是不一樣的。禱告是與神談話，這一件事可以從主耶穌的經驗清楚看出來。</p>
@@ -446,7 +338,7 @@ export function PrayerPourOutYourHeartScreen() {
             <p>耶穌的禱告像對人說話一樣，所以我們禱告不應像念經。禱告乃是向天父說話，把心中的情感、意念、思想、憂慮或快樂都告訴神，與祂交通來往。</p>
           </ArticleSection>
 
-          <ArticleSection title="3. 神賜我們向祂禱告的權利">
+          <ArticleSection id="pa-3" title="3. 神賜我們向祂禱告的權利">
             <QuoteBlock>「你們奉我的名無論求甚麼，我必成就，叫父因兒子得榮耀。你們若奉我的名求甚麼，我必成就。」（約翰福音 14:13-14）</QuoteBlock>
             <p>每一個基督徒都有禱告的權柄，這權柄是因主耶穌為我們釘十字架而有的。我們就可以奉主的名向天父禱告，把心中所需要的，或是關乎個人、生活、罪惡、試探、家人等一切的事，都可以照着自己的需要求神幫助。</p>
             <p>每一個信徒在信主後，便立即面對一個厲害的仇敵——魔鬼。信徒絕不能憑自己的力量和智慧勝過他。怎樣倚靠勝過魔鬼的耶穌？藉着禱告，禱告能使我們在神面前支取能力。</p>
@@ -462,98 +354,92 @@ export function PrayerPourOutYourHeartScreen() {
             </NoteAside>
           </ArticleSection>
 
-          <ArticleSection title="4. 在禱告上經驗神的信實和能力">
+          <ArticleSection id="pa-4" title="4. 在禱告上經驗神的信實和能力">
             <p>有些初信的基督徒常存一種錯誤的觀念，以為牧師或主內長輩的禱告總比他的禱告更有效，因此相信牧師的禱告，卻不相信自己的禱告，這不是聖經的真理。</p>
             <p>要知道每一個基督徒都是主用祂的寶血所買贖的人，他們發出的禱告是有同樣功效的。禱告能否蒙悅納，不在乎信主的資格、年日長久或在教會的職位，乃在乎禱告的人是否真誠，是否有信心，是否順着聖靈禱告。</p>
             <p>只要是聖靈感動我們，便要順着聖靈禱告。也不要等到有空才禱告，因為一天裏不知道會發生甚麼事，也不知道甚麼時候才有空。基督徒信了主以後，便當在一天中騰出時間來禱告。</p>
           </ArticleSection>
 
-          <ArticleSection title="5. 騰出時間禱告">
+          <ArticleSection id="pa-5" title="5. 騰出時間禱告">
             <p>攔阻基督徒經歷神在他們身上成就大工的最大因素是甚麼呢？我說是欠缺禱告。很多基督徒壓根兒不明白神兒女是可以將自己實際的需要告訴神，更遑論他們的禱告得着具體而確實可知的答應了。</p>
             <p>你可以盡覽禱告守則，又聆聽別人的祈求，但假若你自己不祈禱，你永遠不會明白禱告的真諦；這正如騎單車或游泳一樣，必須在實踐中學習。</p>
             <p>馬丁路德說：「裁縫的職責是做衣服，鞋匠的職責是補鞋，基督徒的職責是禱告。」請你每天定出個人的禱告時間，開始與神建立相交的生活。</p>
             <p>另一方面，我們在一天當中也該時刻禱告。聖經說：「不住的禱告。」無論何時何地，我們都可以無拘無束地與天父交談。</p>
           </ArticleSection>
 
-          <ArticleSection title="6. 向神傾心吐意">
+          <ArticleSection id="pa-6" title="6. 向神傾心吐意">
             <p>侯士庭博士說過：「禱告就是和神交朋友。」禱告只不過是兩個朋友在一起交談。</p>
             <p>禱告是神和我們——祂的兒女——之間的對話。它不是單向、滔滔不絕的獨白，而是趣味盎然的對談。</p>
             <p>我們當向神敬拜、認罪、感恩、以及祈求和代禱，以作為回應。若缺少這四種要素 ACTS，我們的祈禱便會流於片面、不勻稱。</p>
             <p>真正禱告的第一個要素，是敬拜。認罪是在讚美之後。惟有在敬拜和認罪之後，我們才可以向天父祈求。我們禱告的時候，也應該為別人代禱。在我們與神的對話裏，感恩自然而然成為結束部分。</p>
             <p>神不斷推動人跟祂對話。神有否促使你去祈禱？我們現在就停下來，與祂對話吧。</p>
           </ArticleSection>
-        </div>
-
-        <section className="mt-8">
-          <JourneyPager previous={{ to: '/journey/prayer-assurance', label: '禱告的確據' }} />
-        </section>
-      </main>
-    </>
+      </div>
+    </ExtensionStudyReader>
   );
 }
 
+const prayerExtBSections = [
+  { id: 'pb-1', title: '1. Relational Conversation with God' },
+  { id: 'pb-2', title: '2. Adoration' },
+  { id: 'pb-3', title: '3. Confession' },
+  { id: 'pb-4', title: '4. Thanksgiving' },
+  { id: 'pb-5', title: '5. Supplication' },
+];
+
 export function PrayerHowDoWePrayScreen() {
   return (
-    <>
-      <PageHeader title="How Do We Pray?" backTo="/journey/prayer-assurance" />
-      <main className="px-6 pb-36 pt-8">
-        <section className="rounded-[2.35rem] bg-primary p-8 text-white shadow-[0_28px_72px_rgba(40,53,28,0.22)]">
-          <div className="mb-7 inline-flex rounded-full bg-secondary-fixed px-4 py-1.5 text-[11px] font-extrabold tracking-[0.2em] text-on-secondary-fixed">
-            《禱告的確據》延伸學習 (B)
-          </div>
-          <h1 className="font-headline text-[2.35rem] leading-tight">
-            How Do We Pray?
-          </h1>
-          <p className="mt-5 text-sm leading-7 text-on-primary-container">
-            Adapted from: Discipleship Essentials by Greg Ogden
-          </p>
-        </section>
-
-        <div className="mt-8 grid gap-6">
-          <ReflectionPromptList
-            prompts={extensionBPrompts}
-            storagePrefix="prayer-extension-b-reflection"
-            placeholder="Write your response here..."
-          />
-
-          <ArticleSection title="1. Relational Conversation with God">
+    <ExtensionStudyReader
+      pageTitle="How Do We Pray?"
+      backTo="/journey/prayer-assurance"
+      backLabel="禱告的確據"
+      badge="《禱告的確據》延伸學習 (B)"
+      title="How Do We Pray?"
+      subtitle="Adapted from: Discipleship Essentials by Greg Ogden"
+      prompts={extensionBPrompts}
+      answerPlaceholder="Write your response here..."
+      storagePrefix="prayer-extension-b-reflection"
+      sections={prayerExtBSections}
+      estimatedMinutes={5}
+      siblingLink={{
+        to: '/journey/prayer-assurance/pour-out-your-heart',
+        label: '延伸學習 (A)',
+      }}
+    >
+      <div className="grid gap-6">
+        <ArticleSection id="pb-1" title="1. Relational Conversation with God">
             <p>Prayer is transparent dialogue. It is the way we have an intimate conversation with the Creator of the universe and the Redeemer of our lives, who is wild about spending time with us.</p>
             <p>Prayer represents the place of greatest safety where we can pour out our hearts in an unedited fashion, much like we would to a dear friend who accepts us as we are.</p>
             <QuoteBlock>The Lord is inviting you—and me—to come home, to come home to where we belong, to come home to that for which we were created.</QuoteBlock>
             <p>Prayer is a relationship with the One who has already declared us his beloved children and who wants to be close to us. Using the acronym ACTS introduced earlier, we discuss the four basic parts of prayer: adoration, confession, thanksgiving and supplication.</p>
           </ArticleSection>
 
-          <ArticleSection title="2. Adoration">
+          <ArticleSection id="pb-2" title="2. Adoration">
             <p>The first movement of the heart in prayer is adoration. Adoration is appreciating who God is himself, whereas thanksgiving is appreciating God for what he has done for us.</p>
             <p>Adoration lifts us out of ourselves to behold the wonder and beauty of God. The psalms, the worship book of the Bible, are effusive and demonstrative in their praise.</p>
             <QuoteBlock>I will exalt you, my God the King; I will praise your name for ever and ever. Great is the Lord and most worthy of praise; his greatness no one can fathom. (Psalm 145:1-3)</QuoteBlock>
             <p>One way to practice adoration is to select an attribute of God and write in your journal the fruits of your imagination. Praise not only expresses our joy, it also completes it.</p>
           </ArticleSection>
 
-          <ArticleSection title="3. Confession">
+          <ArticleSection id="pb-3" title="3. Confession">
             <p>When we fill our hearts with the glory of God and pray as Jesus taught us, “Hallowed be your name,” the natural movement of our hearts is to see the darkness of our lives in light of his radiance.</p>
             <p>In Greek, confess means “to agree with.” In confessing to God we are agreeing with God about what he sees. Our prayer is, “Lord, let me see me as you see me.”</p>
             <QuoteBlock>Have mercy on me, O God, according to your unfailing love; according to your great compassion blot out my transgressions. (Psalm 51:1)</QuoteBlock>
             <p>Satan causes us to wallow in unnamed guilt, but God’s conviction is focused and meant to lead us to restoration. There is no condemnation for those who are in Christ Jesus.</p>
           </ArticleSection>
 
-          <ArticleSection title="4. Thanksgiving">
+          <ArticleSection id="pb-4" title="4. Thanksgiving">
             <p>When we truly understand the rescue that God has performed in snatching us from the guilt and condemnation of our sin, then we will realize that the fundamental motive of Christian living is thanksgiving.</p>
             <p>We so easily lose our sense of gratitude and forget the good things the Lord has done for us. Thanksgiving is the cultivation of a memory. It is prayerfully listing the good that is in our life.</p>
           </ArticleSection>
 
-          <ArticleSection title="5. Supplication">
+          <ArticleSection id="pb-5" title="5. Supplication">
             <p>Supplication means to ask with intensity, earnestness and perseverance, to ask and keep on asking. Supplication can be broken down into intercession for others and petitions for ourselves.</p>
             <p>Intercession is to stand between two parties and plead the case of one to another. God has given us the great privilege of bringing others into his presence through prayer.</p>
             <p>Our failure to ask is a failure to know Jesus well. Prayer needs no special religious language. We are invited to know and carry on a transparent conversation with the One who accepts us as we are.</p>
             <p>Let your conversation be marked by adoration, confession, thanksgiving and supplication.</p>
           </ArticleSection>
-        </div>
-
-        <section className="mt-8">
-          <JourneyPager previous={{ to: '/journey/prayer-assurance', label: '禱告的確據' }} />
-        </section>
-      </main>
-    </>
+      </div>
+    </ExtensionStudyReader>
   );
 }

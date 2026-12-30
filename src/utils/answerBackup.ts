@@ -9,6 +9,8 @@ export const SYSTEM_STORAGE_KEYS = new Set([
   'ifu:ui-mode',
   'ifu:content_overrides',
   'ifu:admin_wishes',
+  'ifu:cloud_sync_enabled',
+  'ifu:starred-quiet-times',
 ]);
 
 /**

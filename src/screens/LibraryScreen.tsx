@@ -79,24 +79,32 @@ export const LibraryScreen: React.FC = () => {
     fetchCompletedQuietTimes();
   }, [user]);
 
-  // Lock scroll of the route viewport when modal is open
+  // Lock scroll of the route viewport when modal is open & support Escape close
   useEffect(() => {
     const viewport = document.querySelector('.ifu-route-viewport');
-    if (!viewport) return;
-    
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelectedEntry(null);
+    };
+
     if (selectedEntry) {
-      setScrollTop(viewport.scrollTop);
-      setViewportHeight(viewport.clientHeight);
-      viewport.classList.add('overflow-hidden');
-      viewport.classList.remove('overflow-y-auto');
-    } else {
+      window.addEventListener('keydown', handleKeyDown);
+      if (viewport) {
+        setScrollTop(viewport.scrollTop);
+        setViewportHeight(viewport.clientHeight);
+        viewport.classList.add('overflow-hidden');
+        viewport.classList.remove('overflow-y-auto');
+      }
+    } else if (viewport) {
       viewport.classList.remove('overflow-hidden');
       viewport.classList.add('overflow-y-auto');
     }
 
     return () => {
-      viewport.classList.remove('overflow-hidden');
-      viewport.classList.add('overflow-y-auto');
+      window.removeEventListener('keydown', handleKeyDown);
+      if (viewport) {
+        viewport.classList.remove('overflow-hidden');
+        viewport.classList.add('overflow-y-auto');
+      }
     };
   }, [selectedEntry]);
 

@@ -1,11 +1,16 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { JourneyPager } from '../components/JourneyPager';
-import { NotionMarkdownArticle } from '../components/content/NotionMarkdownArticle';
+import { ExtensionStudyReader } from '../components/content/ExtensionStudyReader';
+import { InfographicEmbedCard } from '../components/interactive/InfographicEmbedCard';
 import { PageHeader } from '../components/PageHeader';
 import { SavedAnswer } from '../components/SavedAnswer';
-import { assetPath } from '../utils/assets';
+import {
+  ExtensionCard,
+  KeyVerseCard,
+  LessonHeroBanner,
+  QuestionCard,
+  ScriptureToggle,
+} from '../components/lesson/LessonPrimitives';
 import bibleIntakeExtensionAMarkdown from '../content/notion/bible-intake-extension-a.md?raw';
 import bibleIntakeExtensionBMarkdown from '../content/notion/bible-intake-extension-b.md?raw';
 
@@ -107,64 +112,6 @@ const reflectionPrompts = [
   '從這短片中，你得到什麼啟發？',
 ];
 
-function ScriptureToggle({ scripture }) {
-  const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <div className="rounded-[1.45rem] border border-outline-variant/60 bg-surface-container-lowest">
-      <button
-        type="button"
-        onClick={() => setIsOpen((current) => !current)}
-        className="flex w-full items-center justify-between gap-4 p-4 text-left text-primary"
-      >
-        <span>
-          <span className="block font-body text-[11px] font-extrabold tracking-[0.2em] text-secondary">
-            {scripture.book}
-          </span>
-          <span className="mt-1 block font-headline text-[1.15rem] leading-tight">
-            {scripture.reference}
-          </span>
-        </span>
-        <Icon
-          name={isOpen ? 'expand_less' : 'expand_more'}
-          className="shrink-0 text-[24px] text-secondary"
-        />
-      </button>
-      {isOpen ? (
-        <div className="border-t border-outline-variant/50 px-4 pb-5 pt-4">
-          <p className="font-headline text-[1.05rem] leading-8 text-primary">
-            {scripture.chinese}
-          </p>
-          {scripture.english ? (
-            <p className="mt-4 text-sm leading-7 text-on-surface-variant">
-              {scripture.english}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function QuestionCard({ number, title, children }) {
-  return (
-    <article className="rounded-[2rem] bg-surface-container-lowest p-6 shadow-[0_18px_42px_rgba(40,53,28,0.08)]">
-      <div className="flex items-center gap-3 text-secondary">
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary-fixed font-body text-sm font-extrabold text-on-secondary-fixed">
-          {number}
-        </span>
-        <p className="font-body text-[11px] font-extrabold tracking-[0.2em]">
-          問題 {number}
-        </p>
-      </div>
-      <h3 className="mt-5 font-headline text-[1.45rem] leading-tight text-primary">
-        {title}
-      </h3>
-      <div className="mt-5 space-y-4">{children}</div>
-    </article>
-  );
-}
-
 function MethodCard({ item }) {
   return (
     <article className="rounded-[1.7rem] bg-surface-container-low p-4">
@@ -186,95 +133,27 @@ function MethodCard({ item }) {
   );
 }
 
-function ExtensionCard({ title, to }) {
-  return (
-    <section className="rounded-[2rem] bg-surface-container-low p-6 shadow-[0_18px_42px_rgba(40,53,28,0.08)]">
-      <div className="flex items-center gap-3 text-secondary">
-        <Icon name="extension" className="text-[22px]" />
-        <p className="font-body text-[11px] font-extrabold tracking-[0.2em]">
-          延伸學習
-        </p>
-      </div>
-      <h3 className="mt-4 font-headline text-[1.55rem] leading-tight text-primary">
-        {title}
-      </h3>
-      <Link
-        to={to}
-        className="mt-6 inline-flex items-center gap-3 rounded-full bg-secondary px-6 py-3 text-sm font-extrabold tracking-[0.12em] text-white shadow-[0_14px_34px_rgba(121,89,0,0.22)] transition-all hover:brightness-105 active:scale-95"
-      >
-        開始延伸學習
-        <Icon name="arrow_forward" className="text-[18px]" />
-      </Link>
-    </section>
-  );
-}
-
-function ReflectionPromptList({ storagePrefix }) {
-  return (
-    <section className="rounded-[2rem] bg-surface-container-low p-6 shadow-[0_18px_42px_rgba(40,53,28,0.08)]">
-      <div className="flex items-center gap-3 text-secondary">
-        <Icon name="psychology_alt" className="text-[22px]" />
-        <p className="font-body text-[11px] font-extrabold tracking-[0.2em]">
-          閱讀反思
-        </p>
-      </div>
-      <h2 className="mt-4 font-headline text-[1.65rem] leading-tight text-primary">
-        閱讀以下文章，並思考：
-      </h2>
-      <div className="mt-6 grid gap-5">
-        {reflectionPrompts.map((prompt, index) => (
-          <article
-            key={prompt}
-            className="rounded-[1.55rem] bg-surface-container-lowest p-5"
-          >
-            <p className="text-[1.02rem] leading-8 text-on-surface">
-              {index + 1}. {prompt}
-            </p>
-            <SavedAnswer storageKey={`${storagePrefix}-${index + 1}`} />
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export function BibleIntakeScreen() {
   return (
     <>
       <PageHeader title="持守神的話" backTo="/journey" />
       <main className="px-6 pb-36 pt-8">
-        <section className="relative overflow-hidden rounded-[2.35rem] bg-primary p-8 text-white shadow-[0_28px_72px_rgba(40,53,28,0.22)]">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(255,223,160,0.18),_transparent_32%),linear-gradient(135deg,_rgba(255,255,255,0.05),_transparent_55%)]" />
-          <div className="relative">
-            <div className="mb-7 inline-flex rounded-full bg-secondary-fixed px-4 py-1.5 text-[11px] font-extrabold tracking-[0.2em] text-on-secondary-fixed">
-              新生命栽培 : (7)
-            </div>
-            <h2 className="font-headline text-[2.4rem] leading-tight">
-              持守神的話
-            </h2>
-            <p className="mt-2 font-medium text-secondary-fixed font-body">Intake of the Bible</p>
-            <p className="mt-5 text-[1.08rem] leading-8 text-on-primary-container">
-              建立恆常讀經、聆聽、查考、背記和默想神話語的習慣，將神的話藏在心裡，使我們的新生命有根有基，不斷成長。
-            </p>
-          </div>
-        </section>
+        <LessonHeroBanner
+          badge="新生命栽培 : (7)"
+          title="持守神的話"
+          subtitle="Intake of the Bible"
+          description="建立恆常讀經、聆聽、查考、背記和默想神話語的習慣，將神的話藏在心裡，使我們的新生命有根有基，不斷成長。"
+          stepId="bible-intake"
+        />
 
 
         <section className="mt-8 grid gap-5">
-          <section className="rounded-[2rem] bg-primary p-6 text-white shadow-[0_26px_68px_rgba(40,53,28,0.22)]">
-            <div className="flex items-center gap-3 text-secondary-fixed">
-              <Icon name="auto_stories" className="text-[22px]" />
-              <p className="font-body text-[11px] font-extrabold tracking-[0.2em]">
-                本課主題
-              </p>
-            </div>
-            <p className="mt-5 font-headline text-[1.15rem] leading-9">
-              {bibleIntakeScriptures.col316.chinese}
-            </p>
-            <p className="mt-5 font-body text-[11px] font-extrabold tracking-[0.22em] text-secondary-fixed">
-              歌羅西書 Col 3:16
-            </p>
-          </section>
+          <KeyVerseCard
+            label="本課主題"
+            icon="auto_stories"
+            reference="歌羅西書 Col 3:16"
+            chinese={bibleIntakeScriptures.col316.chinese}
+          />
 
           <QuestionCard
             number="1"
@@ -300,16 +179,11 @@ export function BibleIntakeScreen() {
             />
           </QuestionCard>
 
-          <figure className="overflow-hidden rounded-[2rem] bg-surface-container-lowest shadow-[0_18px_42px_rgba(40,53,28,0.08)]">
-            <img
-              src={assetPath('assets/bible-hand.png')}
-              alt="聖經手圖解：聽、讀、查考、背誦、默想與遵行神的話。"
-              className="ifu-diagram-image w-full bg-white object-contain p-4"
-            />
-            <figcaption className="px-5 py-4 text-sm leading-7 text-on-surface-variant">
-              五種掌握聖經的方法好比五隻手指；若加上掌心的實踐，神的話更穩妥地握在生命中。
-            </figcaption>
-          </figure>
+          <InfographicEmbedCard
+            src="word_hand.html"
+            badge="互動圖解"
+            title="聖經手"
+          />
 
           <section className="rounded-[2rem] bg-secondary-fixed/35 p-6 shadow-[0_18px_42px_rgba(40,53,28,0.08)]">
             <div className="flex items-center gap-3 text-secondary">
@@ -336,10 +210,12 @@ export function BibleIntakeScreen() {
           </QuestionCard>
 
           <ExtensionCard
+            badge="延伸學習 (A)"
             title="《持守神的話》延伸學習 (A) : 聖經手"
             to="/journey/bible-intake/word-hand"
           />
           <ExtensionCard
+            badge="延伸學習 (B)"
             title="《持守神的話》延伸學習 (B) : 掌握神的話"
             to="/journey/bible-intake/grasping-gods-word"
           />
@@ -358,64 +234,42 @@ export function BibleIntakeScreen() {
 
 export function BibleIntakeWordHandScreen() {
   return (
-    <>
-      <PageHeader title="聖經手" backTo="/journey/bible-intake" />
-      <main className="px-6 pb-36 pt-8">
-        <section className="rounded-[2.35rem] bg-primary p-8 text-white shadow-[0_28px_72px_rgba(40,53,28,0.22)]">
-          <div className="mb-7 inline-flex rounded-full bg-secondary-fixed px-4 py-1.5 text-[11px] font-extrabold tracking-[0.2em] text-on-secondary-fixed">
-            《持守神的話》延伸學習 (A)
-          </div>
-          <h1 className="font-headline text-[2.35rem] leading-tight">
-            聖經手
-          </h1>
-          <p className="mt-5 text-sm leading-7 text-on-primary-container">
-            改編自 The Navigators “The Word Hand”。
-          </p>
-        </section>
-
-        <div className="mt-8 grid gap-6">
-          <ReflectionPromptList storagePrefix="bible-intake-extension-a-reflection" />
-          <NotionMarkdownArticle markdown={bibleIntakeExtensionAMarkdown} />
-        </div>
-
-        <section className="mt-8">
-          <JourneyPager
-            previous={{ to: '/journey/bible-intake', label: '持守神的話' }}
-          />
-        </section>
-      </main>
-    </>
+    <ExtensionStudyReader
+      pageTitle="聖經手"
+      backTo="/journey/bible-intake"
+      backLabel="持守神的話"
+      badge="《持守神的話》延伸學習 (A)"
+      title="聖經手"
+      subtitle="改編自 The Navigators “The Word Hand”。"
+      prompts={reflectionPrompts}
+      promptHeading="細看以下短片及文字介紹，並思考："
+      storagePrefix="bible-intake-extension-a-reflection"
+      markdown={bibleIntakeExtensionAMarkdown}
+      siblingLink={{
+        to: '/journey/bible-intake/grasping-gods-word',
+        label: '延伸學習 (B)',
+      }}
+    />
   );
 }
 
 export function BibleIntakeGraspingGodsWordScreen() {
   return (
-    <>
-      <PageHeader title="掌握神的話" backTo="/journey/bible-intake" />
-      <main className="px-6 pb-36 pt-8">
-        <section className="rounded-[2.35rem] bg-primary p-8 text-white shadow-[0_28px_72px_rgba(40,53,28,0.22)]">
-          <div className="mb-7 inline-flex rounded-full bg-secondary-fixed px-4 py-1.5 text-[11px] font-extrabold tracking-[0.2em] text-on-secondary-fixed">
-            《持守神的話》延伸學習 (B)
-          </div>
-          <h1 className="font-headline text-[2.35rem] leading-tight">
-            掌握神的話
-          </h1>
-          <p className="mt-5 text-sm leading-7 text-on-primary-container">
-            改編自 The Navigators “The Word Hand”。
-          </p>
-        </section>
-
-        <div className="mt-8 grid gap-6">
-          <ReflectionPromptList storagePrefix="bible-intake-extension-b-reflection" />
-          <NotionMarkdownArticle markdown={bibleIntakeExtensionBMarkdown} />
-        </div>
-
-        <section className="mt-8">
-          <JourneyPager
-            previous={{ to: '/journey/bible-intake', label: '持守神的話' }}
-          />
-        </section>
-      </main>
-    </>
+    <ExtensionStudyReader
+      pageTitle="掌握神的話"
+      backTo="/journey/bible-intake"
+      backLabel="持守神的話"
+      badge="《持守神的話》延伸學習 (B)"
+      title="掌握神的話"
+      subtitle="改編自 The Navigators “The Word Hand”。"
+      prompts={reflectionPrompts}
+      promptHeading="細看以下短片及文字介紹，並思考："
+      storagePrefix="bible-intake-extension-b-reflection"
+      markdown={bibleIntakeExtensionBMarkdown}
+      siblingLink={{
+        to: '/journey/bible-intake/word-hand',
+        label: '延伸學習 (A)',
+      }}
+    />
   );
 }
